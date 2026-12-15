@@ -64,6 +64,7 @@ pnpm dev
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | <http://localhost:3000>                   | คำว่า `Mendwell`                                                                                                               |
 | <http://localhost:3000/api/v1/health/all> | ทุก service เป็น `ok` (เกณฑ์ M0 ใน [06 §3](06-roadmap.md)) ถ้าตัวไหนเป็น `error` ให้ดู database ถ้าเป็น `down` ให้ดูว่า service นั้นเปิดอยู่ไหม |
+| <http://localhost:3102/docs>              | เอกสาร API ของ customer (service อื่นเปลี่ยนพอร์ตเป็น 3101–3105) ต้องมีอินเทอร์เน็ต                                                      |
 
 ### Login ใน dev
 
@@ -77,7 +78,16 @@ pnpm dev
 
 > ⚠️ ไม่มีการตรวจ password ใครที่อยู่ในวง LAN เดียวกันก็ login ได้ **ห้ามใส่ข้อมูลลูกค้าจริงใน dev** · ใช้ไม่ได้กับ `docker compose --profile full` เพราะรันเป็น production
 
-เมื่อ service มีตารางแล้ว ต้องรันเพิ่มหลัง `pnpm db:up`: `pnpm db:push` (สร้างตาราง) และ `pnpm db:seed` (ข้อมูลตัวอย่าง)
+### เมื่อ service มีตารางแล้ว
+
+service ไหนมีโฟลเดอร์ `services/<ชื่อ>/drizzle/` ให้รันสองคำสั่งนี้หลัง `pnpm db:up` และทุกครั้งที่ `git pull` ได้ migration ใหม่ (ตอนนี้ยังไม่มี service ไหนมีตาราง ข้ามได้):
+
+```bash
+pnpm --filter @mendwell/customer db:migrate
+pnpm --filter @mendwell/customer db:seed
+```
+
+วิธีเพิ่มตารางเองอยู่ที่ [02 §5.2](02-architecture.md)
 
 ## 5. งานของแต่ละคน
 
@@ -86,7 +96,7 @@ pnpm dev
 | **Bon** (`@qonnow`)   | `services/customer`, `services/inventory`, หน้า `customers` และ `parts` ใน `apps/web`            | [04 §3–4](04-api-design.md) ส่วน customer/inventory, [03 §4 และ §6](03-database.md)               |
 | **พี่นอร์ท** (`@SaBo4K`) | `services/media`, โครง `apps/web` (layout, login, หน้า ticket), Customer Portal `/track/[token]` | [02 §8](02-architecture.md), [04 §3](04-api-design.md) ส่วน media/Public, [03 §7](03-database.md) |
 
-ขอบเขตเต็มอยู่ใน [05 §3](05-team-and-ownership.md) ส่วนงานที่หยิบได้เลยอยู่ใน [รายการ Issue ของ Sprint 0–1](sprints/sprint-0-1-issues.md)
+ขอบเขตเต็มอยู่ใน [05 §3](05-team-and-ownership.md) ส่วน **ต้องทำอะไรก่อนหลัง อยู่ใน [งานถัดไปของแต่ละคน](sprints/next-tasks.md)** (มีของ KumPong ด้วย)
 
 **อ่านต่อ:** [คู่มือลงมือ Sprint 0](sprints/sprint-0-guide.md) เขียนไว้ให้ KumPong แต่มีประโยชน์ถ้าอยากรู้ว่า `service-kit` และสัญญา internal API ที่ต้องใช้หน้าตาเป็นอย่างไร
 
@@ -94,6 +104,7 @@ pnpm dev
 
 - **ห้าม import ข้าม `services/*`** และห้ามต่อ database ของ service อื่น — เรียกผ่าน HTTP เท่านั้น
 - **ห้ามแก้ `packages/service-kit` ตรงๆ** — วิธีเพิ่ม route โดยไม่ต้องแก้อยู่ที่ [02 §5.1](02-architecture.md) ถ้า service-kit ยังไม่มีสิ่งที่ต้องการ ให้เปิด Issue หรือ PR ให้ KumPong รีวิว
+- **เพิ่มตารางด้วย migration ไม่ใช่ `db:push`** — ขั้นตอนอยู่ที่ [02 §5.2](02-architecture.md)
 - โค้ด คอมเมนต์ และ commit เป็น **ภาษาอังกฤษ** ส่วนเอกสารและข้อความบน UI เป็นภาษาไทย
 
 ## 6. ทำงานหนึ่งชิ้น ตั้งแต่ต้นจนเปิด PR
@@ -106,6 +117,7 @@ pnpm dev
 git switch main
 git pull
 pnpm install
+pnpm build:packages
 git switch -c feat/12-customer-crud
 ```
 
@@ -153,18 +165,21 @@ push ครั้งแรกจะมีหน้าต่างให้ล็
 
 ## 7. ปัญหาที่เจอบ่อย (โดยเฉพาะ Windows)
 
-| อาการ                                                           | สาเหตุ                                   | วิธีแก้                                                                                            |
-| --------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `'biome' is not recognized as an internal or external command`  | ยังไม่ได้ติดตั้ง dependency                   | รัน `pnpm install` ที่โฟลเดอร์นอกสุดของ repo                                                         |
-| `pnpm.ps1 cannot be loaded because running scripts is disabled` | PowerShell ไม่ให้รันสคริปต์                  | รัน `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` แล้วเปิด terminal ใหม่ หรือใช้ Git Bash     |
-| `pnpm` is not recognized                                        | ยังไม่ได้ติดตั้ง หรือ terminal เปิดค้างไว้ก่อนติดตั้ง | รัน `npm install -g pnpm@10` แล้วเปิด terminal ใหม่                                                 |
-| `Cannot connect to the Docker daemon` / `docker_engine`         | Docker Desktop ยังไม่เปิด                  | เปิด Docker Desktop รอจนขึ้น running แล้วรัน `pnpm db:up` ใหม่                                        |
-| `port is already allocated` / `address already in use` ที่ 5432   | มี PostgreSQL อื่นในเครื่องใช้พอร์ตอยู่          | ปิดตัวเดิม (Windows: **Services** → `postgresql-...` → Stop) แล้วรัน `pnpm db:up` ใหม่                |
-| `EADDRINUSE` ที่ 3000 หรือ 3001–3105                               | มี `pnpm dev` เก่าค้างอยู่                   | หา PID ด้วย `netstat -ano \| findstr :3000` แล้วปิดด้วย `taskkill /PID <PID> /F`                    |
-| `.env` not found ตอน `pnpm dev`                                 | ยังไม่ได้สร้างไฟล์ env                       | รัน `pnpm setup:env`                                                                             |
-| CI แดงที่ขั้น **Lint (Biome)**                                      | ลืม format                               | รัน `pnpm format` แล้ว commit และ push ซ้ำ                                                         |
-| check **PR title** แดง                                          | ชื่อ PR ไม่ตรงรูปแบบ                        | แก้ชื่อ PR บน GitHub — check รันใหม่เอง ไม่ต้อง push                                                   |
-| `403` / `Permission denied` ตอน push                            | ยังไม่รับคำเชิญ หรือ Git จำบัญชี GitHub อื่นไว้   | รับคำเชิญ (§1); ถ้ายังไม่ได้ ลบรายการ `git:https://github.com` ใน **Credential Manager** แล้ว push ใหม่ |
+| อาการ                                                                                | สาเหตุ                                   | วิธีแก้                                                                                            |
+| ------------------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `'biome' is not recognized as an internal or external command`                       | ยังไม่ได้ติดตั้ง dependency                   | รัน `pnpm install` ที่โฟลเดอร์นอกสุดของ repo                                                         |
+| `pnpm.ps1 cannot be loaded because running scripts is disabled`                      | PowerShell ไม่ให้รันสคริปต์                  | รัน `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` แล้วเปิด terminal ใหม่ หรือใช้ Git Bash     |
+| `pnpm` is not recognized                                                             | ยังไม่ได้ติดตั้ง หรือ terminal เปิดค้างไว้ก่อนติดตั้ง | รัน `npm install -g pnpm@10` แล้วเปิด terminal ใหม่                                                 |
+| `Cannot connect to the Docker daemon` / `docker_engine`                              | Docker Desktop ยังไม่เปิด                  | เปิด Docker Desktop รอจนขึ้น running แล้วรัน `pnpm db:up` ใหม่                                        |
+| `port is already allocated` / `address already in use` ที่ 5432                        | มี PostgreSQL อื่นในเครื่องใช้พอร์ตอยู่          | ปิดตัวเดิม (Windows: **Services** → `postgresql-...` → Stop) แล้วรัน `pnpm db:up` ใหม่                |
+| `EADDRINUSE` ที่ 3000 หรือ 3001–3105                                                    | มี `pnpm dev` เก่าค้างอยู่                   | หา PID ด้วย `netstat -ano \| findstr :3000` แล้วปิดด้วย `taskkill /PID <PID> /F`                    |
+| `.env` not found ตอน `pnpm dev`                                                      | ยังไม่ได้สร้างไฟล์ env                       | รัน `pnpm setup:env`                                                                             |
+| `Cannot find module '@mendwell/contracts'` หรือ `Failed to resolve entry for package` | ยังไม่ได้ build packages                   | รัน `pnpm build:packages` (`pnpm dev` ทำให้เอง)                                                   |
+| typecheck ของ web ฟ้องไฟล์ใน `.next/types` ว่าหาหน้าที่ลบไปแล้วไม่เจอ                        | ไฟล์เก่าจาก build ก่อนหน้า                  | ลบโฟลเดอร์ `apps/web/.next` แล้วรันใหม่                                                             |
+| `relation "..." does not exist` ตอน test                                             | database `_test` ยังไม่ได้ migrate         | ทำข้อ 4 ของ [02 §5.2](02-architecture.md)                                                        |
+| CI แดงที่ขั้น **Lint (Biome)**                                                           | ลืม format                               | รัน `pnpm format` แล้ว commit และ push ซ้ำ                                                         |
+| check **PR title** แดง                                                               | ชื่อ PR ไม่ตรงรูปแบบ                        | แก้ชื่อ PR บน GitHub — check รันใหม่เอง ไม่ต้อง push                                                   |
+| `403` / `Permission denied` ตอน push                                                 | ยังไม่รับคำเชิญ หรือ Git จำบัญชี GitHub อื่นไว้   | รับคำเชิญ (§1); ถ้ายังไม่ได้ ลบรายการ `git:https://github.com` ใน **Credential Manager** แล้ว push ใหม่ |
 
 ## 8. ขอความช่วยเหลือ
 
@@ -179,4 +194,4 @@ push ครั้งแรกจะมีหน้าต่างให้ล็
 - [ ] `pnpm dev` รันได้ และ <http://localhost:3000> แสดงหน้าเว็บ
 - [ ] `pnpm lint` ผ่านในเครื่อง
 - [ ] อ่านเอกสารของส่วนที่ตัวเองเป็นเจ้าของ (§5) แล้ว
-- [ ] รู้ว่า Issue แรกของตัวเองคืออะไร
+- [ ] รู้ว่า Issue แรกของตัวเองคืออะไร ([งานถัดไปของแต่ละคน](sprints/next-tasks.md))

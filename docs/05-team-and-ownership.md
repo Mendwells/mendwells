@@ -85,7 +85,7 @@
 **การสื่อสาร**
 
 - Daily async: โพสต์ 3 บรรทัด (เมื่อวานทำอะไร / วันนี้ทำอะไร / ติดอะไร)
-- Sprint planning ต้นสัปดาห์ (30 นาที) · Demo + Retro ท้ายสัปดาห์ (30 นาที)
+- Sprint planning ตอนเริ่ม sprint (30 นาที) · Demo + Retro ตอนจบ sprint (30 นาที) — sprint ไม่มีกำหนดเวลา ([06](06-roadmap.md))
 - ติด blocker เกิน 2 ชั่วโมง ให้ถามทันที
 
 **Definition of Done (DoD)** — Issue ปิดได้เมื่อ

@@ -4,6 +4,8 @@
 
 **เพิ่งเข้าทีม?** เริ่มที่ [docs/11-onboarding.md](docs/11-onboarding.md) — ติดตั้งเครื่องมือจนถึงเปิด PR แรก
 
+**จะทำอะไรต่อ?** ดู [งานถัดไปของแต่ละคน](docs/sprints/next-tasks.md)
+
 1. หยิบ Issue จาก board → แตก branch จาก `main`: `feat/<issue>-<desc>`
 2. ทำงาน + เขียน test + อัปเดตเอกสารที่เกี่ยวข้อง
 3. รัน `pnpm format` ก่อน commit ทุกครั้ง แล้วรันก่อน push: `pnpm lint && pnpm typecheck && pnpm test`
