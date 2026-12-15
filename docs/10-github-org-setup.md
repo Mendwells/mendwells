@@ -84,7 +84,7 @@ git push -u origin main
 1. Labels ตาม [05 §7](05-team-and-ownership.md) — สร้างพร้อม Milestone ในข้อ 2 ได้ด้วย [`scripts/gh-bootstrap.sh`](../scripts/gh-bootstrap.sh) (วิธีใช้อยู่หัวไฟล์)
 2. Milestones: `Sprint 0` … `Sprint 6`
 3. Projects → New project (Board) → คอลัมน์ `Backlog` / `Ready` / `In progress` / `In review` / `Done`
-4. เปิด Issue จาก [06-roadmap.md](06-roadmap.md) ให้ครบ Sprint 0–1 ก่อน — ข้อความพร้อม copy อยู่ใน [sprints/sprint-0-1-issues.md](sprints/sprint-0-1-issues.md)
+4. เปิด Issue จาก [06-roadmap.md](06-roadmap.md) — เปิดครบทุก sprint แล้ว (#15–#90) รายการอยู่ใน [Sprint 0–1](sprints/sprint-0-1-issues.md) และ [Sprint 2–6](sprints/sprint-2-6-issues.md)
 
 ## 8. หลัง push ครั้งแรก
 

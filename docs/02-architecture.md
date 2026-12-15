@@ -181,6 +181,103 @@ app.route("/", devicesRouter);
 - เรียก service อื่นด้วย `createServiceClient({ service, caller, baseUrl, secret })` แล้วส่ง `schema` จาก contracts กับ `requestId: c.var.requestId` ทุกครั้ง; GET ถูก retry ให้เอง ส่วน POST ใส่ `idempotent: true` ได้เฉพาะ endpoint ที่ [04 §4](04-api-design.md) ระบุว่า idempotent; ค่าที่มาจากผู้ใช้ใน path ต้องผ่าน `encodeURIComponent()`
 - **ห้ามแก้ `packages/service-kit` เอง** ถ้าขาดความสามารถใดให้เปิด Issue หา KumPong บอกว่าต้องการทำอะไร
 
+### 5.2 เพิ่มตารางและ migration ใน service
+
+✅ ทุกคำสั่งในหัวข้อนี้ทดลองรันแล้วกับ `customer` ใน clone ใหม่บน Windows เมื่อ 2026-12-15 (PLAN-007) โดยใช้ตารางทดลองและ Postgres container แยก คำสั่งที่ต่างกันระหว่าง shell ลองทั้ง PowerShell และ Git Bash เปลี่ยน `customer` เป็น service ของตัวเอง และรันที่โฟลเดอร์นอกสุดของ repo โดยเปิด `pnpm db:up` ไว้ ถ้าไม่ได้เปิด `pnpm dev` ให้รัน `pnpm build:packages` ก่อนหนึ่งครั้ง
+
+**1) แก้ `services/customer/src/db/schema.ts`** ให้ตรงกับ [03](03-database.md):
+
+```ts
+import { DeviceTypeSchema } from "@mendwell/contracts";
+import { pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+// Use .enum, not .options: .options does not pass typecheck
+export const deviceType = pgEnum("device_type", DeviceTypeSchema.enum);
+
+export const notes = pgTable("notes", {
+  id: uuid().primaryKey().defaultRandom(),
+  title: text().notNull().unique(),
+  type: deviceType().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+```
+
+**2) สร้างไฟล์ migration แล้วอ่าน SQL ที่ได้ก่อนใช้**
+
+```bash
+pnpm --filter @mendwell/customer db:generate --name add_notes
+```
+
+ได้ `services/customer/drizzle/0000_add_notes.sql` กับโฟลเดอร์ `drizzle/meta/`
+
+**3) ใช้กับ database dev**
+
+```bash
+pnpm --filter @mendwell/customer db:migrate
+```
+
+รันซ้ำได้ จะทำเฉพาะ migration ที่ยังไม่เคยใช้
+
+**4) ใช้กับ database ของ test** — `db:migrate` ใช้ `DATABASE_URL` จาก environment ก่อน `.env` จึงชี้ไป `_test` ได้ ถ้าข้ามขั้นนี้ test จะล้มด้วย `relation "notes" does not exist`
+
+PowerShell (ต้องลบตัวแปรหลังใช้ ไม่งั้นคำสั่งถัดไปจะยังชี้ไป `_test`):
+
+```powershell
+$env:DATABASE_URL = "postgres://mendwell:mendwell@localhost:5432/mendwell_customer_test"
+pnpm --filter @mendwell/customer db:migrate
+Remove-Item Env:DATABASE_URL
+```
+
+Git Bash:
+
+```bash
+DATABASE_URL=postgres://mendwell:mendwell@localhost:5432/mendwell_customer_test pnpm --filter @mendwell/customer db:migrate
+```
+
+**5) เขียน test ที่ `services/customer/tests/integration/`** ล้างตารางก่อนทุก test ([07 §3](07-testing-strategy.md)):
+
+```ts
+import { sql } from "drizzle-orm";
+import { afterAll, beforeEach, expect, it } from "vitest";
+import { db, pool } from "../../src/db/index";
+import { notes } from "../../src/db/schema";
+
+beforeEach(() => db.execute(sql`TRUNCATE ${notes} RESTART IDENTITY CASCADE`));
+afterAll(() => pool.end());
+
+it("stores a note", async () => {
+  await db.insert(notes).values({ title: "first", type: "PHONE" });
+  expect(await db.select().from(notes)).toMatchObject([{ title: "first", type: "PHONE" }]);
+});
+```
+
+```bash
+pnpm --filter @mendwell/customer test
+```
+
+test ใช้ `mendwell_customer_test` เองเสมอ ไม่แตะ database dev (`vitest.config.ts`)
+
+**6) ข้อมูลตัวอย่าง** เขียนใน `src/db/seed.ts` ให้รันซ้ำได้ โดยใช้ id คงที่ ([03 §13](03-database.md)) กับ `.onConflictDoNothing()` และปิดท้ายด้วย `await pool.end()`:
+
+```bash
+pnpm --filter @mendwell/customer db:seed
+```
+
+**7) Commit** `schema.ts`, `seed.ts`, test และ **ทั้งโฟลเดอร์ `services/customer/drizzle/` รวม `meta/`** เพราะ CI รัน `db:migrate` เฉพาะ service ที่มีโฟลเดอร์นี้ ถ้าลืม commit ตารางจะไม่ถูกสร้างใน CI
+
+ถ้าแก้ตารางภายหลัง ให้แก้ `schema.ts` แล้วทำข้อ 2–4 ใหม่ จะได้ไฟล์ `0001_...` เพิ่ม **ห้ามแก้ไฟล์ migration ที่ merge แล้ว**
+
+ที่พลาดบ่อย:
+
+- **ห้ามมี foreign key หรือ migration ที่อ้างตารางของ service อื่น** ([ADR-0010](adr/0010-database-per-service.md)) เก็บแค่ id แล้วเรียกผ่าน API
+- **อย่าใช้ `db:push` กับ database ที่จะใช้ `db:migrate`** — `db:push` สร้างตารางโดยไม่จดว่าใช้ migration ไหนแล้ว `db:migrate` ครั้งถัดไปจึงล้ม ถ้าพลาดไปแล้วให้ล้าง database dev ตัวนั้น (**ข้อมูลใน database นั้นหายหมด**) แล้วรัน `db:migrate` กับ `db:seed` ใหม่:
+
+  ```bash
+  docker compose exec postgres psql -U mendwell -d postgres -c "DROP DATABASE mendwell_customer WITH (FORCE)" -c "CREATE DATABASE mendwell_customer"
+  ```
+
+- **ระบุ `--filter` เสมอ** — `pnpm db:migrate` จากรากล้มเมื่อมี service ที่ยังไม่มี migration ส่วน `pnpm db:generate` จากรากสร้างโฟลเดอร์ `drizzle/` เปล่าให้ทุก service
+
 ## 6. Gateway และความปลอดภัยระหว่าง service
 
 ```mermaid
@@ -231,8 +328,9 @@ sequenceDiagram
 - **Same-origin proxy:** `next.config.ts` ใช้ `rewrites()` ส่ง `/api/*` → `API_URL` (gateway) ทำให้ cookie เป็นของโดเมน web โดเมนเดียว ไม่ต้องตั้ง CORS/`SameSite=None`; Next อ่าน `API_URL` ตอน `next build` แล้วเก็บไว้ จึงต้องตั้งค่าก่อน build
 - Web รู้จักแค่ gateway — **ไม่รู้ว่ามีกี่ service**
 - **Portal (`/track/[token]`)** ใช้ Server Component ดึงข้อมูลตอนโหลด + Client Component สำหรับ polling/ปุ่มอนุมัติ
-- **Dashboard** เป็น client-heavy; ป้องกันด้วย middleware ที่เช็ค cookie
+- **Dashboard** เป็น client-heavy; ป้องกันด้วย `apps/web/src/proxy.ts` ที่เช็ค cookie (Next.js 16 เปลี่ยนชื่อจาก `middleware.ts`)
 - **Type-safe contract:** ทุก request/response ที่ web เรียกนิยามด้วย Zod ใน `packages/contracts`; web มี client ของตัวเองที่ `apps/web/src/lib/api-client.ts` ซึ่ง parse response ด้วย schema นั้นและแปลง error envelope เป็น `ApiError` — ไม่ใช้ Hono RPC ([ADR-0002](adr/0002-api-contract.md))
+- **web import ค่าและ type จาก `@mendwell/contracts` ได้ทั้งใน Server และ Client Component** (ทดลองแล้วกับ `next dev` และ production build) โดย `pnpm dev` และ `pnpm build` build packages ให้เอง ถ้าใช้ `pnpm dev:web`, `pnpm typecheck` หรือ `pnpm test` ใน clone ใหม่หรือหลัง `git pull` ให้รัน `pnpm build:packages` ก่อน
 
 ## 9. Conventions ร่วม
 

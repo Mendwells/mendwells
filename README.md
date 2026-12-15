@@ -92,10 +92,17 @@ pnpm install
 
 pnpm setup:env      # creates every .env from .env.example with generated secrets
 pnpm db:up          # PostgreSQL in Docker (creates all service databases)
-pnpm db:push        # apply schemas (dev)
-pnpm db:seed        # demo data
 pnpm dev            # packages + all services + web (:3000)
 ```
+
+For each service that has a `services/<name>/drizzle/` folder, also create its tables and demo data after `pnpm db:up`:
+
+```bash
+pnpm --filter @mendwell/<name> db:migrate
+pnpm --filter @mendwell/<name> db:seed
+```
+
+Do not use `db:push` on these databases: the next `db:migrate` would fail. See [architecture §5.2](docs/02-architecture.md).
 
 | Command                                    | What it does                                                                         |
 | ------------------------------------------ | ------------------------------------------------------------------------------------ |
@@ -133,6 +140,7 @@ assets/brand           Logo and brand assets
 | [Overview](docs/00-overview.md) · [Requirements](docs/01-requirements.md)                                       | What and why                          |
 | [Architecture](docs/02-architecture.md) · [Database](docs/03-database.md) · [API design](docs/04-api-design.md) | How it works                          |
 | [Onboarding](docs/11-onboarding.md)                                                                             | Start here if you are new to the team |
+| [Next tasks](docs/sprints/next-tasks.md)                                                                        | What each member does next            |
 | [Team & ownership](docs/05-team-and-ownership.md) · [Roadmap](docs/06-roadmap.md)                               | Who and when                          |
 | [Testing](docs/07-testing-strategy.md) · [CI/CD & Git workflow](docs/08-cicd-and-git-workflow.md)               | Quality                               |
 | [AI-assisted workflow](docs/09-ai-workflow.md) · [ADRs](docs/adr/README.md)                                     | Process & decisions                   |

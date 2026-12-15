@@ -4,9 +4,12 @@
 
 ## วิธีใช้
 
+> เปิดครบแล้ว 15 ธันวาคม 2026: S0-10 ถึง S0-13 คือ #15–#18 และ S1-02 ถึง S1-13 คือ #19–#30 งานถัดจากนี้อยู่ใน [Issue ของ Sprint 2–6](sprint-2-6-issues.md) ขั้นตอนด้านล่างเก็บไว้ใช้ตอนเปิด Issue เพิ่ม
+
 1. สร้าง Label และ Milestone ก่อนด้วย [`scripts/gh-bootstrap.sh`](../../scripts/gh-bootstrap.sh)
-2. เปิด Issue ตามลำดับในไฟล์นี้: หัวข้อ = ชื่อ Issue, ส่วนที่เหลือ = เนื้อหา แล้วตั้ง label, assignee และ milestone (`Sprint 0` / `Sprint 1`)
+2. เปิด Issue เฉพาะงานที่ยังไม่มี ✅ ตามลำดับในไฟล์นี้: หัวข้อ = ชื่อ Issue, ส่วนที่เหลือ = เนื้อหา แล้วตั้ง label, assignee และ milestone (`Sprint 0` / `Sprint 1`)
 3. รหัส `S0-01` ใช้อ้างกันในไฟล์นี้เท่านั้น — ตอนเปิดจริงให้แทน "ขึ้นกับ" ด้วยหมายเลข Issue ของ GitHub และติด `blocked` ถ้างานที่รออยู่ยังไม่เสร็จ
+4. ลิงก์แบบ `../` ใช้ไม่ได้ใน Issue ให้ใส่ลิงก์เต็มของไฟล์บน GitHub แทน
 
 ลงมือ S0-02 ถึง S0-09 ตาม [คู่มือลงมือ Sprint 0](sprint-0-guide.md) — ลำดับไฟล์ สัญญาของฟังก์ชัน test และจุดที่ต้องตัดสินใจก่อนเขียน
 
@@ -14,36 +17,36 @@
 
 ## ภาพรวม
 
-| รหัส   | งาน                               | Owner   | Priority | ขึ้นกับ                |
-| ----- | --------------------------------- | ------- | -------- | ------------------- |
-| S0-01 | ตั้ง Org/Repo/ruleset               | KumPong | must     | — (✅ เสร็จแล้ว)      |
-| S0-02 | **ล็อกสัญญา internal API**          | KumPong | must     | —                   |
-| S0-03 | service-kit: app factory          | KumPong | must     | —                   |
-| S0-04 | service-kit: internal auth/client | KumPong | must     | S0-03               |
-| S0-05 | `/health` ทุก service              | KumPong | must     | S0-03               |
-| S0-06 | gateway route table               | KumPong | must     | S0-04, S0-05        |
-| S0-07 | Next rewrite                      | KumPong | must     | S0-06               |
-| S0-08 | Spike OpenAPI ต่อ service          | KumPong | should   | S0-03               |
-| S0-09 | Login ชั่วคราวสำหรับ dev             | KumPong | should   | S0-06               |
-| S0-10 | ตั้งเครื่อง + อ่านสัญญา (Bon)           | qonnow  | must     | —                   |
-| S0-11 | ตั้งเครื่อง + อ่านสัญญา (พี่นอร์ท)         | SaBo4K  | must     | —                   |
-| S0-12 | เลือก UI kit                       | SaBo4K  | must     | S0-11               |
-| S0-13 | ตรวจรับ M0                         | KumPong | must     | S0-07, S0-10, S0-11 |
-| S1-01 | Contract: auth/users              | KumPong | must     | S0-02               |
-| S1-02 | identity: users                   | KumPong | must     | S1-01, S0-05        |
-| S1-03 | identity: login/logout/me         | KumPong | must     | S1-02               |
-| S1-04 | gateway: session + internal JWT   | KumPong | must     | S0-06, S1-03        |
-| S1-05 | repair: database schema           | KumPong | must     | S0-05               |
-| S1-06 | Contract: customer/device         | qonnow  | must     | S0-02               |
-| S1-07 | customer: `/internal/devices/:id` | qonnow  | must     | S0-02, S0-04, S0-05 |
-| S1-08 | customer: CRUD                    | qonnow  | must     | S1-06, S1-07        |
-| S1-09 | customer: `/internal/search`      | qonnow  | must     | S1-07               |
-| S1-10 | web: หน้าลูกค้า/อุปกรณ์                | qonnow  | must     | S1-08, S1-11, S1-12 |
-| S1-11 | web: layout/theme                 | SaBo4K  | must     | S0-12               |
-| S1-12 | web: API client                   | SaBo4K  | must     | S0-07               |
-| S1-13 | web: login + route guard          | SaBo4K  | must     | S1-01, S1-11, S1-12 |
+| รหัส   | งาน                               | Owner   | Priority | ขึ้นกับ                      |
+| ----- | --------------------------------- | ------- | -------- | ------------------------- |
+| S0-01 | ตั้ง Org/Repo/ruleset               | KumPong | must     | — (✅ เสร็จแล้ว)            |
+| S0-02 | **ล็อกสัญญา internal API**          | KumPong | must     | — (✅ เสร็จแล้ว)            |
+| S0-03 | service-kit: app factory          | KumPong | must     | — (✅ เสร็จแล้ว)            |
+| S0-04 | service-kit: internal auth/client | KumPong | must     | S0-03 (✅ เสร็จแล้ว)        |
+| S0-05 | `/health` ทุก service              | KumPong | must     | S0-03 (✅ เสร็จแล้ว)        |
+| S0-06 | gateway route table               | KumPong | must     | S0-04, S0-05 (✅ เสร็จแล้ว) |
+| S0-07 | Next rewrite                      | KumPong | must     | S0-06 (✅ เสร็จแล้ว)        |
+| S0-08 | Spike OpenAPI ต่อ service          | KumPong | should   | S0-03 (✅ เสร็จแล้ว)        |
+| S0-09 | Login ชั่วคราวสำหรับ dev             | KumPong | should   | S0-06 (✅ เสร็จแล้ว)        |
+| S0-10 | ตั้งเครื่อง + อ่านสัญญา (Bon)           | qonnow  | must     | —                         |
+| S0-11 | ตั้งเครื่อง + อ่านสัญญา (พี่นอร์ท)         | SaBo4K  | must     | —                         |
+| S0-12 | เลือก UI kit                       | SaBo4K  | must     | S0-11                     |
+| S0-13 | ตรวจรับ M0                         | KumPong | must     | S0-07, S0-10, S0-11       |
+| S1-01 | Contract: auth/users              | KumPong | must     | S0-02 (✅ เสร็จแล้ว)        |
+| S1-02 | identity: users                   | KumPong | must     | S1-01, S0-05              |
+| S1-03 | identity: login/logout/me         | KumPong | must     | S1-02                     |
+| S1-04 | gateway: session + internal JWT   | KumPong | must     | S0-06, S1-03              |
+| S1-05 | repair: database schema           | KumPong | must     | S0-05                     |
+| S1-06 | Contract: customer/device         | qonnow  | must     | S0-02                     |
+| S1-07 | customer: `/internal/devices/:id` | qonnow  | must     | S0-02, S0-04, S0-05       |
+| S1-08 | customer: CRUD                    | qonnow  | must     | S1-06, S1-07              |
+| S1-09 | customer: `/internal/search`      | qonnow  | must     | S1-07                     |
+| S1-10 | web: หน้าลูกค้า/อุปกรณ์                | qonnow  | must     | S1-08, S1-11, S1-12       |
+| S1-11 | web: layout/theme                 | SaBo4K  | must     | S0-12                     |
+| S1-12 | web: API client                   | SaBo4K  | must     | S0-07                     |
+| S1-13 | web: login + route guard          | SaBo4K  | must     | S1-01, S1-11, S1-12       |
 
-> **เริ่มจาก S0-02** — ต้อง merge ก่อนที่ Bon และพี่นอร์ทจะเริ่มเขียนโค้ดใน Sprint 1
+> S0-02 ถึง S0-09 และ S1-01 merge แล้ว (PR #11–#14) ใครทำอะไรต่อ เรียงตามลำดับ อยู่ที่ [งานถัดไปของแต่ละคน](next-tasks.md)
 
 ---
 
@@ -61,6 +64,8 @@
 
 ### S0-02 · `feat(contracts): lock internal api contract`
 
+✅ **เสร็จแล้ว** (PR #11) — ไม่ต้องเปิด Issue ใหม่
+
 - **Labels:** `type:feature` `svc:infra` `priority:must` `sprint:0`
 - **Owner:** KumPong
 - **ขึ้นกับ:** —
@@ -73,10 +78,12 @@
 - [ ] มี enum ที่ใช้ร่วมกันตาม [03 §2](../03-database.md) และ error code + envelope ตาม [04 §7](../04-api-design.md)
 - [ ] เงินเป็น string ทศนิยม 2 ตำแหน่ง และวันเวลาเป็น ISO-8601 UTC ตาม [04 §8](../04-api-design.md)
 - [ ] export จาก `@mendwell/contracts` และ `pnpm typecheck` ผ่านทุก service
-- [ ] Bon (customer, inventory) และพี่นอร์ท (media) คอมเมนต์ยืนยันใน PR ว่าอ่านส่วนของตัวเองแล้ว
+- [ ] Bon (customer, inventory) และพี่นอร์ท (media) อ่านส่วนของตัวเองแล้ว — ย้ายไปตรวจใน S0-10 และ S0-11
 - [ ] ถ้า schema ต่างจาก 04 §4 ให้แก้เอกสารใน PR เดียวกัน
 
 ### S0-03 · `feat(service-kit): add app factory with health and error envelope`
+
+✅ **เสร็จแล้ว** (PR #12) — ไม่ต้องเปิด Issue ใหม่
 
 - **Labels:** `type:feature` `svc:infra` `priority:must` `sprint:0`
 - **Owner:** KumPong
@@ -94,6 +101,8 @@
 
 ### S0-04 · `feat(service-kit): add internal jwt auth and service client`
 
+✅ **เสร็จแล้ว** (PR #12) — ไม่ต้องเปิด Issue ใหม่
+
 - **Labels:** `type:feature` `svc:infra` `priority:must` `sprint:0`
 - **Owner:** KumPong
 - **ขึ้นกับ:** S0-03
@@ -110,6 +119,8 @@
 
 ### S0-05 · `feat: serve health endpoint from every service`
 
+✅ **เสร็จแล้ว** (PR #12) — ไม่ต้องเปิด Issue ใหม่
+
 - **Labels:** `type:feature` `svc:gateway` `svc:identity` `svc:customer` `svc:repair` `svc:inventory` `svc:media` `priority:must` `sprint:0`
 - **Owner:** KumPong
 - **ขึ้นกับ:** S0-03
@@ -123,6 +134,8 @@
 - [ ] service ที่มี database รายงานสถานะ `db` ตามจริงเมื่อปิด Postgres
 
 ### S0-06 · `feat(gateway): add route table and aggregated health`
+
+✅ **เสร็จแล้ว** (PR #13) — ไม่ต้องเปิด Issue ใหม่
 
 - **Labels:** `type:feature` `svc:gateway` `priority:must` `sprint:0`
 - **Owner:** KumPong
@@ -138,6 +151,8 @@
 
 ### S0-07 · `feat(web): proxy api requests to the gateway`
 
+✅ **เสร็จแล้ว** (PR #13) — ไม่ต้องเปิด Issue ใหม่
+
 - **Labels:** `type:feature` `svc:web` `priority:must` `sprint:0`
 - **Owner:** KumPong
 - **ขึ้นกับ:** S0-06
@@ -151,6 +166,8 @@ Spike ส่วน Next rewrite: ให้ `/api/*` วิ่งผ่านโ�
 - [ ] ยืนยันว่า `Set-Cookie` จาก gateway ผ่าน rewrite ถึงเบราว์เซอร์
 
 ### S0-08 · `feat(service-kit): serve openapi docs per service`
+
+✅ **เสร็จแล้ว** (PR #14) — ไม่ต้องเปิด Issue ใหม่
 
 - **Labels:** `type:feature` `svc:infra` `priority:should` `sprint:0`
 - **Owner:** KumPong
@@ -166,6 +183,8 @@ Spike ส่วน OpenAPI: พิสูจน์ว่า schema จาก `con
 - [ ] ตอบ Spike ของ ADR-0002 ว่า Hono RPC (`hc`) ใช้กับหลาย app ได้ไหม โดย web ไม่ import type จาก service แล้วบันทึกผลและสถานะลง ADR
 
 ### S0-09 · `feat(gateway): add dev-only stub login`
+
+✅ **เสร็จแล้ว** (PR #13) — ไม่ต้องเปิด Issue ใหม่
 
 - **Labels:** `type:feature` `svc:gateway` `priority:should` `sprint:0`
 - **Owner:** KumPong
@@ -189,7 +208,7 @@ Login ปลอมที่ [05 §4](../05-team-and-ownership.md) ระบุ�
 **Acceptance**
 
 - [ ] ทำเช็กลิสต์ท้าย 11-onboarding ครบ
-- [ ] คอมเมนต์ใน PR ของ S0-02 ว่าเห็นด้วย หรือจุดที่อยากแก้ในส่วน customer/inventory
+- [ ] อ่านสัญญาส่วน customer/inventory ที่ S0-02 ล็อกไว้แล้ว (PR #11) ถ้ามีจุดที่อยากแก้ให้เปิด Issue ก่อนเริ่มเขียนโค้ด
 - [ ] ขั้นตอนไหนใน onboarding ทำตามไม่ได้ ให้แจ้งหรือเปิด PR แก้เอกสาร
 
 ### S0-11 · `chore(web): set up local environment and review contract`
@@ -203,7 +222,7 @@ Login ปลอมที่ [05 §4](../05-team-and-ownership.md) ระบุ�
 **Acceptance**
 
 - [ ] ทำเช็กลิสต์ท้าย 11-onboarding ครบ
-- [ ] คอมเมนต์ใน PR ของ S0-02 ว่าเห็นด้วย หรือจุดที่อยากแก้ในส่วน media
+- [ ] อ่านสัญญาส่วน media ที่ S0-02 ล็อกไว้แล้ว (PR #11) ถ้ามีจุดที่อยากแก้ให้เปิด Issue ก่อนเริ่มเขียนโค้ด
 - [ ] ขั้นตอนไหนใน onboarding ทำตามไม่ได้ ให้แจ้งหรือเปิด PR แก้เอกสาร
 
 ### S0-12 · `chore(web): choose ui kit`
@@ -241,6 +260,8 @@ Login ปลอมที่ [05 §4](../05-team-and-ownership.md) ระบุ�
 เป้าหมาย: Login ได้ และจัดการลูกค้า/อุปกรณ์ได้
 
 ### S1-01 · `feat(contracts): add auth and user schemas`
+
+✅ **เสร็จแล้ว** (PR #14) — ไม่ต้องเปิด Issue ใหม่
 
 - **Labels:** `type:feature` `svc:identity` `priority:must` `sprint:1`
 - **Owner:** KumPong
@@ -334,7 +355,7 @@ PR แบบ contract-first ของ API ภายนอกฝั่ง custome
 
 **Acceptance**
 
-- [ ] มี migration ของ `customers` และ `devices` พร้อม index ตาม [03 §10](../03-database.md)
+- [ ] มี migration ของ `customers` และ `devices` พร้อม index ตาม [03 §10](../03-database.md) (ขั้นตอนอยู่ที่ [02 §5.2](../02-architecture.md))
 - [ ] `GET /internal/devices/:id` คืนอุปกรณ์พร้อมลูกค้า ตรงตาม schema ของ S0-02 (มี contract test)
 - [ ] ไม่พบ → 404; ไม่มี internal JWT → 401; `iss` ไม่ใช่ `repair` → 403
 
@@ -415,7 +436,7 @@ PR แบบ contract-first ของ API ภายนอกฝั่ง custome
 - **Owner:** SaBo4K
 - **ขึ้นกับ:** S1-01, S1-11, S1-12
 
-หน้า login และ middleware กันหน้าพนักงาน (FR-01) เริ่มได้ด้วย login ชั่วคราวของ S0-09 โดยไม่ต้องรอ S1-03 แต่ต้องทดสอบกับ identity จริงก่อนปิด Issue
+หน้า login และ route guard กันหน้าพนักงาน (FR-01) ที่ `apps/web/src/proxy.ts` (Next.js 16 เปลี่ยนชื่อจาก `middleware.ts`) เริ่มได้ด้วย login ชั่วคราวของ S0-09 โดยไม่ต้องรอ S1-03 แต่ต้องทดสอบกับ identity จริงก่อนปิด Issue
 
 **Acceptance**
 
