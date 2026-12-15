@@ -63,6 +63,7 @@
 - `service-kit`: app factory + `/health` + request-id + internal-auth + error envelope
 - ทุก service: `index.ts`/`app.ts` ที่ตอบ `/health` ได้ (ใช้ service-kit)
 - gateway: route table + `/health/all`
+- login ชั่วคราวสำหรับ dev (`should`) เพื่อให้ web ไม่ต้องรอ identity — ลบใน S1-04
 - `pnpm setup:env && pnpm db:up && pnpm dev` รันทั้งระบบได้, CI เขียว
 
 หลังจากนี้ทุกคนเริ่มเพิ่ม module ของตัวเองบน skeleton เดียวกัน
