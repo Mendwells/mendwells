@@ -161,7 +161,8 @@ Spike ส่วน OpenAPI: พิสูจน์ว่า schema จาก `con
 **Acceptance**
 
 - [ ] service ที่ใช้ `createApp()` มี `/openapi.json` และ `/docs` (Scalar)
-- [ ] มี route ตัวอย่าง 1 เส้นที่ใช้ schema จาก `@mendwell/contracts` และแสดงใน `/docs`
+- [ ] `/docs` แสดง `/health` และ test ยืนยันว่า route ที่ใช้ schema จาก `@mendwell/contracts` แสดงใน `/openapi.json` พร้อม field ครบ
+- [ ] `/docs` และ `/openapi.json` ตอบ 404 เมื่อ `NODE_ENV=production`
 - [ ] ตอบ Spike ของ ADR-0002 ว่า Hono RPC (`hc`) ใช้กับหลาย app ได้ไหม โดย web ไม่ import type จาก service แล้วบันทึกผลและสถานะลง ADR
 
 ### S0-09 · `feat(gateway): add dev-only stub login`
@@ -399,13 +400,14 @@ PR แบบ contract-first ของ API ภายนอกฝั่ง custome
 - **Owner:** SaBo4K
 - **ขึ้นกับ:** S0-07
 
-ตัวเรียก API กลางของ web ที่ใช้ Zod จาก `@mendwell/contracts` ตรวจ response ([02 §8](../02-architecture.md))
+ตัวเรียก API กลางของ web ที่ใช้ Zod จาก `@mendwell/contracts` ตรวจ response ([02 §8](../02-architecture.md)) เขียนเองด้วย `fetch` ที่ `apps/web/src/lib/api-client.ts` ไม่ใช้ Hono RPC — signature และพฤติกรรมที่ต้องมีอยู่ใน [ADR-0002](../adr/0002-api-contract.md) หัวข้อ "Client ของ web"
 
 **Acceptance**
 
 - [ ] เรียกผ่าน `/api/v1` ของโดเมนเดียวกัน ไม่มี URL ของ gateway ใน client
 - [ ] แปลง error envelope เป็น error ที่มี `code`, `message` และ `requestId`
 - [ ] type ของ response มาจาก schema ไม่เขียนซ้ำใน web
+- [ ] response ที่ไม่ตรง schema และการต่อไม่ได้ กลายเป็น `ApiError` เหมือนกัน
 
 ### S1-13 · `feat(web): add login page and route guard`
 

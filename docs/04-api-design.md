@@ -1,6 +1,6 @@
 # 04 · API Design
 
-ภายนอกมองเห็นแค่ **gateway**: base path `/api/v1` (web เรียกผ่าน Next rewrite) · แต่ละ service มี `/docs` (Scalar) และ `/openapi.json` ของตัวเอง  
+ภายนอกมองเห็นแค่ **gateway**: base path `/api/v1` (web เรียกผ่าน Next rewrite) · แต่ละ service มี `/docs` (Scalar) และ `/openapi.json` ของตัวเอง เปิดดูได้โดยไม่ต้องมี JWT เฉพาะตอน dev ใน `NODE_ENV=production` ตอบ 404  
 **Contract-first:** เจ้าของ endpoint เปิด PR แรกที่มีแค่ Zod schema ใน `packages/contracts/src/schemas/` + route stub ให้เพื่อนฝั่ง FE/service ที่เรียกใช้ก่อน แล้วค่อยเติม logic
 
 ## 1. Authentication & Authorization
@@ -47,6 +47,15 @@
 | GET      | `/auth/me`     | any    | ผู้ใช้ปัจจุบัน                              |
 | GET/POST | `/users`       | ADMIN  | list / สร้าง                           |
 | PATCH    | `/users/:id`   | ADMIN  | แก้ชื่อ, role, is_active, reset password |
+
+Schema อยู่ใน `packages/contracts/src/schemas/auth.ts`
+
+- `/auth/login` และ `/auth/me` ตอบ 200 เป็น `{id, name, email, role}` ไม่ห่อด้วย `data`; `/auth/logout` ตอบ 204 ไม่มี body
+- `/users` ใช้ `{id, name, email, role, isActive, createdAt, updatedAt}`; `GET` แบ่งหน้าตาม §8 โดย `pageSize` ไม่เกิน 100; `POST` ตอบ 201
+- **ไม่มีฟิลด์เกี่ยวกับรหัสผ่านใน response ใดๆ**
+- รหัสผ่านตอนสร้าง user และ reset ยาว 8–128 ตัวอักษร ส่วน login ตรวจแค่ไม่ว่าง เพื่อให้รหัสผิดทุกแบบได้ 401 เหมือนกัน
+- email ไม่ถูก, รหัสผ่านผิด และผู้ใช้ถูกปิดใช้งาน ตอบ `401 UNAUTHENTICATED` ข้อความเดียวกัน ห้ามบอกว่าฝั่งไหนผิด
+- email แปลงเป็นตัวพิมพ์เล็กก่อนใช้; สร้างด้วย email ที่มีอยู่แล้ว → `409 EMAIL_EXISTS`; `PATCH` แก้ email ไม่ได้ และต้องมีอย่างน้อย 1 ฟิลด์
 
 ### customer — _Owner: qonnow_
 
@@ -268,17 +277,17 @@ stateDiagram-v2
 }
 ```
 
-| HTTP | code                                                                                    | ความหมาย                                                   |
-| ---- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 400  | `VALIDATION_ERROR`                                                                      | Zod ไม่ผ่าน หรืออ่าน body ไม่ได้ (รูปแบบ `details` อยู่ใต้ตาราง)     |
-| 401  | `UNAUTHENTICATED`                                                                       | ไม่มี/หมดอายุ session หรือ internal JWT ไม่ถูกต้อง                |
-| 403  | `FORBIDDEN`                                                                             | role ไม่พอ / `iss` ของ internal JWT ไม่ได้รับอนุญาต             |
-| 404  | `NOT_FOUND`                                                                             | รวมกรณี public token ผิด                                     |
-| 409  | `INVALID_TRANSITION` / `INSUFFICIENT_STOCK` / `PHONE_EXISTS` / `QUOTATION_NOT_EDITABLE` | ขัดกับสถานะปัจจุบัน                                             |
-| 429  | `RATE_LIMITED`                                                                          | ยิงถี่เกิน                                                     |
-| 502  | `UPSTREAM_ERROR`                                                                        | service ปลายทางตอบผิดรูปแบบ/5xx                              |
-| 503  | `UPSTREAM_UNAVAILABLE`                                                                  | เรียก service ปลายทางไม่ได้/timeout (`details.service` ระบุชื่อ) |
-| 500  | `INTERNAL_ERROR`                                                                        | ห้ามหลุด stack trace ออกไป                                   |
+| HTTP | code                                                                                                     | ความหมาย                                                   |
+| ---- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 400  | `VALIDATION_ERROR`                                                                                       | Zod ไม่ผ่าน หรืออ่าน body ไม่ได้ (รูปแบบ `details` อยู่ใต้ตาราง)     |
+| 401  | `UNAUTHENTICATED`                                                                                        | ไม่มี/หมดอายุ session หรือ internal JWT ไม่ถูกต้อง                |
+| 403  | `FORBIDDEN`                                                                                              | role ไม่พอ / `iss` ของ internal JWT ไม่ได้รับอนุญาต             |
+| 404  | `NOT_FOUND`                                                                                              | รวมกรณี public token ผิด                                     |
+| 409  | `INVALID_TRANSITION` / `INSUFFICIENT_STOCK` / `PHONE_EXISTS` / `EMAIL_EXISTS` / `QUOTATION_NOT_EDITABLE` | ขัดกับสถานะปัจจุบัน                                             |
+| 429  | `RATE_LIMITED`                                                                                           | ยิงถี่เกิน                                                     |
+| 502  | `UPSTREAM_ERROR`                                                                                         | service ปลายทางตอบผิดรูปแบบ/5xx                              |
+| 503  | `UPSTREAM_UNAVAILABLE`                                                                                   | เรียก service ปลายทางไม่ได้/timeout (`details.service` ระบุชื่อ) |
+| 500  | `INTERNAL_ERROR`                                                                                         | ห้ามหลุด stack trace ออกไป                                   |
 
 **`details` ของ `VALIDATION_ERROR`**
 

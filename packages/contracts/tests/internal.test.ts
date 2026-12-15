@@ -227,8 +227,8 @@ describe("shared formats", () => {
 });
 
 describe("error codes", () => {
-  it("maps all 12 codes to the status in docs/04 section 7", () => {
-    expect(ErrorCodeSchema.options).toHaveLength(12);
+  it("maps all 13 codes to the status in docs/04 section 7", () => {
+    expect(ErrorCodeSchema.options).toHaveLength(13);
     expect(ERROR_HTTP_STATUS).toEqual({
       VALIDATION_ERROR: 400,
       UNAUTHENTICATED: 401,
@@ -237,6 +237,7 @@ describe("error codes", () => {
       INVALID_TRANSITION: 409,
       INSUFFICIENT_STOCK: 409,
       PHONE_EXISTS: 409,
+      EMAIL_EXISTS: 409,
       QUOTATION_NOT_EDITABLE: 409,
       RATE_LIMITED: 429,
       INTERNAL_ERROR: 500,

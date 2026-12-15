@@ -68,19 +68,19 @@ Response ของ `devices/:id` ต้องมีข้อมูลครบ�
 
 ### Error code ที่ต้องมีใน `error-codes.ts`
 
-ตาราง [04 §7](../04-api-design.md) มี 12 ตัว ใส่ครบทีเดียว:
+ตาราง [04 §7](../04-api-design.md) มี 13 ตัว ใส่ครบทีเดียว (`EMAIL_EXISTS` เพิ่มใน S1-01):
 
-| HTTP | Code                                                                                 |
-| ---- | ------------------------------------------------------------------------------------ |
-| 400  | `VALIDATION_ERROR`                                                                   |
-| 401  | `UNAUTHENTICATED`                                                                    |
-| 403  | `FORBIDDEN`                                                                          |
-| 404  | `NOT_FOUND`                                                                          |
-| 409  | `INVALID_TRANSITION`, `INSUFFICIENT_STOCK`, `PHONE_EXISTS`, `QUOTATION_NOT_EDITABLE` |
-| 429  | `RATE_LIMITED`                                                                       |
-| 500  | `INTERNAL_ERROR`                                                                     |
-| 502  | `UPSTREAM_ERROR`                                                                     |
-| 503  | `UPSTREAM_UNAVAILABLE`                                                               |
+| HTTP | Code                                                                                                 |
+| ---- | ---------------------------------------------------------------------------------------------------- |
+| 400  | `VALIDATION_ERROR`                                                                                   |
+| 401  | `UNAUTHENTICATED`                                                                                    |
+| 403  | `FORBIDDEN`                                                                                          |
+| 404  | `NOT_FOUND`                                                                                          |
+| 409  | `INVALID_TRANSITION`, `INSUFFICIENT_STOCK`, `PHONE_EXISTS`, `EMAIL_EXISTS`, `QUOTATION_NOT_EDITABLE` |
+| 429  | `RATE_LIMITED`                                                                                       |
+| 500  | `INTERNAL_ERROR`                                                                                     |
+| 502  | `UPSTREAM_ERROR`                                                                                     |
+| 503  | `UPSTREAM_UNAVAILABLE`                                                                               |
 
 รูปร่างของ envelope (ตัวอย่างประกอบ):
 
@@ -353,15 +353,16 @@ Next อ่าน `API_URL` ตอน `next build` จึงต้องตั�
 
 ### ไฟล์
 
-| ไฟล์                                       | หน้าที่                                             |
-| ----------------------------------------- | ------------------------------------------------ |
-| `packages/service-kit/src/app-factory.ts` | เพิ่ม `/openapi.json` และ `/docs` ให้ทุก service     |
-| `packages/service-kit/package.json`       | เพิ่ม dependency ของ Scalar — **ตอนนี้ยังไม่มีใน repo** |
+| ไฟล์                                       | หน้าที่                                                |
+| ----------------------------------------- | --------------------------------------------------- |
+| `packages/service-kit/src/app-factory.ts` | เพิ่ม `/openapi.json` และ `/docs` ให้ทุก service        |
+| `packages/service-kit/package.json`       | dependency ของ Scalar: `@scalar/hono-api-reference` |
 
 ### ล็อกก่อนเขียน
 
 - เอกสารเป็น OpenAPI 3.1 ซึ่ง `@hono/zod-openapi` ที่ติดตั้งอยู่มีเมธอด `doc31` รองรับ
 - `/docs` และ `/openapi.json` อยู่ที่พอร์ตของแต่ละ service ไม่อยู่ใน route table ของ gateway ([04](../04-api-design.md) บทนำ)
+- ทั้งสองเส้นไม่ต้องมี internal JWT และตอบ 404 ใน `NODE_ENV=production`
 
 ### Spike ที่ต้องตอบ ([ADR-0002](../adr/0002-api-contract.md))
 
@@ -371,13 +372,15 @@ Next อ่าน `API_URL` ตอน `next build` จึงต้องตั�
 
 ข้อจำกัดที่ต้องผ่านด้วย: **web ห้าม import type จาก service ใดๆ** (Consequences ของ ADR-0002) ถ้า `hc` ต้องใช้ type ของ app จาก service โดยตรงให้ถือว่าไม่ผ่าน
 
+**ผล:** ไม่ใช้ `hc`; web เขียน client เองจาก Zod schema เหตุผลและ signature อยู่ใน [ADR-0002](../adr/0002-api-contract.md)
+
 ### Test ที่ควรเขียนคู่กัน
 
-`GET /openapi.json` ตอบ 200 และมี path ของ route ตัวอย่าง
+`GET /openapi.json` ตอบ 200 และมี path `/health` กับ route ตัวอย่างใน test ที่ใช้ schema จาก `@mendwell/contracts`
 
 ### เสร็จเมื่อ
 
-- [ ] เปิด <http://localhost:3103/docs> แล้วเห็น route ตัวอย่างที่ใช้ schema จาก `@mendwell/contracts`
+- [ ] เปิด <http://localhost:3103/docs> แล้วเห็น `/health`
 - [ ] บันทึกผล Spike ลง ADR-0002 และเปลี่ยนบรรทัดสถานะ
 
 ## 10. S0-09 · Login ชั่วคราวสำหรับ dev
@@ -498,7 +501,7 @@ Next อ่าน `API_URL` ตอน `next build` จึงต้องตั�
 
 คู่มือนี้ไม่ได้ตัดสินใจแทน คอลัมน์ข้อเสนอเป็นจุดเริ่มให้ KumPong เลือก
 
-**N1–N5, N14 และ N15 ตัดสินใจแล้ว** ตามคอลัมน์ข้อเสนอ ([PLAN-003](../plans/PLAN-003-s0-02-internal-contracts.md)) ผลอยู่ใน [04 §4](../04-api-design.md) ส่วน **N6, N8 และ N16–N27 ตัดสินใจแล้ว**ใน [PLAN-004 §2.1](../plans/PLAN-004-service-kit-and-health.md) ซึ่งมีเหตุผลเต็ม; **N7 ส่วน `/health/all`, N9–N11 และ N28–N35 ตัดสินใจแล้ว**ใน [PLAN-005 §2](../plans/PLAN-005-gateway-and-web-proxy.md); N12 เหลือเฉพาะ `ticket-transitions.ts`
+**N1–N5, N14 และ N15 ตัดสินใจแล้ว** ตามคอลัมน์ข้อเสนอ ([PLAN-003](../plans/PLAN-003-s0-02-internal-contracts.md)) ผลอยู่ใน [04 §4](../04-api-design.md) ส่วน **N6, N8 และ N16–N27 ตัดสินใจแล้ว**ใน [PLAN-004 §2.1](../plans/PLAN-004-service-kit-and-health.md) ซึ่งมีเหตุผลเต็ม; **N7 ส่วน `/health/all`, N9–N11 และ N28–N35 ตัดสินใจแล้ว**ใน [PLAN-005 §2](../plans/PLAN-005-gateway-and-web-proxy.md); **N36–N41 ตัดสินใจแล้ว**ใน [PLAN-006 §2](../plans/PLAN-006-auth-contract-and-openapi-spike.md); N12 เหลือเฉพาะ `ticket-transitions.ts`
 
 | #      | เรื่อง                                  | หลักฐาน                                                                                                                                                                                                      | ข้อเสนอ                                                                                                                                       | ต้องตอบก่อน    |
 | ------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
@@ -537,3 +540,9 @@ Next อ่าน `API_URL` ตอน `next build` จึงต้องตั�
 | ✅ N33 | retry ใน proxy                        | body เป็น stream อ่านซ้ำไม่ได้                                                                                                                                                                                   | ไม่ retry                                                                                                                                     | S0-06        |
 | ✅ N34 | header ที่ส่งต่อ                          | cookie และ token ของผู้เรียกต้องไม่ถึง service                                                                                                                                                                    | เฉพาะ `Accept`, `Accept-Language`, `Content-Type` แล้วเติม internal JWT และ request id                                                         | S0-06        |
 | ✅ N35 | `API_URL` ตอน build                   | Next เก็บผลของ `rewrites()` ไว้ตอน build และ CI build โดยไม่มีตัวแปรนี้                                                                                                                                            | มีค่าเริ่มต้น และต้องตั้งใน Vercel ก่อน build                                                                                                         | S0-07        |
+| ✅ N36 | ความยาวรหัสผ่าน                         | ไม่มีเอกสารไหนกำหนด                                                                                                                                                                                           | 8–128 ตอนสร้างและ reset; login ตรวจแค่ไม่ว่าง ([04 §3](../04-api-design.md))                                                                     | S1-01        |
+| ✅ N37 | สร้าง user ด้วย email ซ้ำ                | 04 §7 มีแค่ `PHONE_EXISTS`                                                                                                                                                                                    | เพิ่ม `409 EMAIL_EXISTS`                                                                                                                       | S1-01        |
+| ✅ N38 | response ของ auth และ users           | 04 §3 ไม่ได้ระบุ field                                                                                                                                                                                         | ตาม login ชั่วคราวของ S0-09 ([04 §3](../04-api-design.md))                                                                                     | S1-01        |
+| ✅ N39 | `pageSize` สูงสุด                       | 04 §8 ไม่ได้ระบุ                                                                                                                                                                                               | `/users` ไม่เกิน 100                                                                                                                           | S1-01        |
+| ✅ N40 | `/docs` ใน production                 | เปิดโครงสร้าง API ให้คนนอกเห็นถ้าพอร์ตหลุด                                                                                                                                                                         | ตอบ 404 ทั้ง `/docs` และ `/openapi.json`                                                                                                       | S0-08        |
+| ✅ N41 | client ของ web                        | ผล Spike ของ [ADR-0002](../adr/0002-api-contract.md)                                                                                                                                                        | เขียนเองจาก Zod schema ไม่ใช้ `hc`                                                                                                              | S1-12        |
