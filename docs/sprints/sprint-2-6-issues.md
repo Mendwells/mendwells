@@ -15,9 +15,9 @@
 | **3** Quotation   | [#45](https://github.com/Mendwells/mendwells/issues/45) Contract: quotation<br>[#46](https://github.com/Mendwells/mendwells/issues/46) repair: คิดเงิน<br>[#47](https://github.com/Mendwells/mendwells/issues/47) repair: ใบร่าง<br>[#48](https://github.com/Mendwells/mendwells/issues/48) repair: ส่งใบ/เวอร์ชัน<br>[#49](https://github.com/Mendwells/mendwells/issues/49) Quotation Builder<br>[#54](https://github.com/Mendwells/mendwells/issues/54) ตรวจรับ M1                                                                                                                                                                                                                                                                         | [#50](https://github.com/Mendwells/mendwells/issues/50) inventory: ปรับสต็อก/ledger<br>[#51](https://github.com/Mendwells/mendwells/issues/51) inventory: ตัดสต็อก idempotent<br>[#52](https://github.com/Mendwells/mendwells/issues/52) หน้าอะไหล่/ledger                                                                     | [#53](https://github.com/Mendwells/mendwells/issues/53) หน้ารายละเอียด ticket                                                                                                                                                                                                                                                                                                                                                                                            |
 | **4** Approval ⭐ | [#55](https://github.com/Mendwells/mendwells/issues/55) Contract: public portal<br>[#56](https://github.com/Mendwells/mendwells/issues/56) repair: public API + ปฏิเสธใบ<br>[#57](https://github.com/Mendwells/mendwells/issues/57) gateway: หน้า public<br>[#58](https://github.com/Mendwells/mendwells/issues/58) gateway: rate limit<br>[#59](https://github.com/Mendwells/mendwells/issues/59) repair: saga อนุมัติ ⭐<br>[#60](https://github.com/Mendwells/mendwells/issues/60) repair: reconciler<br>[#61](https://github.com/Mendwells/mendwells/issues/61) test: saga ล้มเหลว<br>[#66](https://github.com/Mendwells/mendwells/issues/66) repair: พนักงานอนุมัติแทน<br>[#68](https://github.com/Mendwells/mendwells/issues/68) ตรวจรับ M2 | [#62](https://github.com/Mendwells/mendwells/issues/62) inventory: คืนสต็อก<br>[#63](https://github.com/Mendwells/mendwells/issues/63) inventory+web: ของใกล้หมด                                                                                                                                                            | [#64](https://github.com/Mendwells/mendwells/issues/64) portal สถานะงาน ⭐<br>[#65](https://github.com/Mendwells/mendwells/issues/65) portal อนุมัติ/ปฏิเสธ ⭐<br>[#67](https://github.com/Mendwells/mendwells/issues/67) แจ้งเตือนอนุมัติมีปัญหา                                                                                                                                                                                                                                 |
 | **5** Polish      | [#69](https://github.com/Mendwells/mendwells/issues/69) seed ข้าม service<br>[#70](https://github.com/Mendwells/mendwells/issues/70) E2E flow หลัก<br>[#71](https://github.com/Mendwells/mendwells/issues/71) E2E service ล่ม<br>[#72](https://github.com/Mendwells/mendwells/issues/72) ใบเสนอราคางานเพิ่ม<br>[#77](https://github.com/Mendwells/mendwells/issues/77) gateway: สิทธิ์รูปแนบ<br>[#81](https://github.com/Mendwells/mendwells/issues/81) เตรียม deploy                                                                                                                                                                                                                                                                            | [#73](https://github.com/Mendwells/mendwells/issues/73) จัดการผู้ใช้                                                                                                                                                                                                                                                         | [#74](https://github.com/Mendwells/mendwells/issues/74) Contract: media<br>[#75](https://github.com/Mendwells/mendwells/issues/75) media: อัปโหลดและรายการรูป<br>[#76](https://github.com/Mendwells/mendwells/issues/76) media: `/internal/media`<br>[#78](https://github.com/Mendwells/mendwells/issues/78) อัปโหลดและดูรูป<br>[#79](https://github.com/Mendwells/mendwells/issues/79) QR และใบรับซ่อม<br>[#80](https://github.com/Mendwells/mendwells/issues/80) เก็บงานมือถือ |
-| **6** Release     | [#82](https://github.com/Mendwells/mendwells/issues/82) ทดสอบก่อนปล่อย<br>[#83](https://github.com/Mendwells/mendwells/issues/83) deploy production<br>[#84](https://github.com/Mendwells/mendwells/issues/84) README สำหรับพอร์ต<br>[#87](https://github.com/Mendwells/mendwells/issues/87) ปล่อย v1.0.0                                                                                                                                                                                                                                                                                                                                                                                                                                   | [#85](https://github.com/Mendwells/mendwells/issues/85) วิดีโอ demo                                                                                                                                                                                                                                                        | [#86](https://github.com/Mendwells/mendwells/issues/86) แก้ตาม feedback                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **6** Release     | [#82](https://github.com/Mendwells/mendwells/issues/82) ทดสอบก่อนปล่อย<br>[#83](https://github.com/Mendwells/mendwells/issues/83) deploy production<br>[#84](https://github.com/Mendwells/mendwells/issues/84) README สำหรับพอร์ต<br>[#87](https://github.com/Mendwells/mendwells/issues/87) ปล่อย v1.0.0<br>[#89](https://github.com/Mendwells/mendwells/issues/89) แจ้งเตือน LINE (เสริม)                                                                                                                                                                                                                                                                                                                                                    | [#85](https://github.com/Mendwells/mendwells/issues/85) วิดีโอ demo<br>[#88](https://github.com/Mendwells/mendwells/issues/88) ใบเสนอราคา PDF (เสริม)                                                                                                                                                                       | [#86](https://github.com/Mendwells/mendwells/issues/86) แก้ตาม feedback<br>[#90](https://github.com/Mendwells/mendwells/issues/90) Dashboard สรุป (เสริม)                                                                                                                                                                                                                                                                                                                 |
 
-- งานเสริม (Could) ที่ยังไม่มีเจ้าของ: [#88](https://github.com/Mendwells/mendwells/issues/88) ใบเสนอราคา PDF, [#89](https://github.com/Mendwells/mendwells/issues/89) แจ้งเตือน LINE, [#90](https://github.com/Mendwells/mendwells/issues/90) Dashboard สรุป
+- ข้อที่เขียนว่า "เสริม" (#88, #89, #90) เป็นระดับ Could ทำเมื่อ Must และ Should เสร็จแล้วเท่านั้น ถ้าไม่ว่างตัดออกได้ · #90 พี่นอร์ททำหน้าเว็บ ส่วน endpoint สรุปใน repair เป็นของ KumPong
 - Bug จากการทดสอบไม่มี Issue ล่วงหน้า เปิดเป็น `type:bug` ตอนเจอ ([07 §6](../07-testing-strategy.md)) และ Bon ช่วยแก้ใน Sprint 5
 
 ## เรื่องที่ต้องตัดสินก่อนเขียนโค้ด
@@ -38,68 +38,68 @@
 
 ## ภาพรวม
 
-| รหัส   | Issue                                                   | งาน                                  | Owner     | Priority | ขึ้นกับ                                                   |
-| ----- | ------------------------------------------------------- | ------------------------------------ | --------- | -------- | ------------------------------------------------------ |
-| S2-01 | [#31](https://github.com/Mendwells/mendwells/issues/31) | Contract: ticket/history             | KumPong   | must     | —                                                      |
-| S2-02 | [#32](https://github.com/Mendwells/mendwells/issues/32) | repair: client ไป customer/inventory | KumPong   | must     | —                                                      |
-| S2-03 | [#33](https://github.com/Mendwells/mendwells/issues/33) | repair: สร้าง/รายการ/ดู ticket         | KumPong   | must     | S1-05, S2-01, S2-02                                    |
-| S2-04 | [#34](https://github.com/Mendwells/mendwells/issues/34) | repair: มอบหมายช่าง/วินิจฉัย             | KumPong   | must     | S2-03                                                  |
-| S2-05 | [#35](https://github.com/Mendwells/mendwells/issues/35) | repair: state machine + log          | KumPong   | must     | S2-03, S2-04                                           |
-| S2-06 | [#36](https://github.com/Mendwells/mendwells/issues/36) | repair: internal tickets             | KumPong   | must     | S2-03                                                  |
-| S2-07 | [#37](https://github.com/Mendwells/mendwells/issues/37) | gateway: `/history`                  | KumPong   | must     | S1-04, S1-09, S2-01, S2-06                             |
-| S2-08 | [#38](https://github.com/Mendwells/mendwells/issues/38) | Contract: part                       | qonnow    | must     | —                                                      |
-| S2-09 | [#39](https://github.com/Mendwells/mendwells/issues/39) | inventory: CRUD อะไหล่                | qonnow    | must     | S2-08                                                  |
-| S2-10 | [#40](https://github.com/Mendwells/mendwells/issues/40) | inventory: internal parts/check      | qonnow    | must     | S2-09                                                  |
-| S2-11 | [#41](https://github.com/Mendwells/mendwells/issues/41) | web: หน้าค้นประวัติ                      | qonnow    | must     | S1-10, S1-11, S1-12, S2-07                             |
-| S2-12 | [#42](https://github.com/Mendwells/mendwells/issues/42) | web: รายการ ticket                   | SaBo4K    | must     | S1-11, S1-12, S2-03                                    |
-| S2-13 | [#43](https://github.com/Mendwells/mendwells/issues/43) | web: ฟอร์มสร้าง ticket                 | SaBo4K    | must     | S1-08, S1-11, S1-12, S2-03                             |
-| S2-14 | [#44](https://github.com/Mendwells/mendwells/issues/44) | identity: รายชื่อช่าง                   | KumPong   | must     | S1-02                                                  |
-| S3-01 | [#45](https://github.com/Mendwells/mendwells/issues/45) | Contract: quotation                  | KumPong   | must     | S2-01                                                  |
-| S3-02 | [#46](https://github.com/Mendwells/mendwells/issues/46) | repair: คิดเงิน                        | KumPong   | must     | —                                                      |
-| S3-03 | [#47](https://github.com/Mendwells/mendwells/issues/47) | repair: ใบร่าง                        | KumPong   | must     | S1-05, S2-02, S2-03, S3-01, S3-02                      |
-| S3-04 | [#48](https://github.com/Mendwells/mendwells/issues/48) | repair: ส่งใบ/เวอร์ชัน                  | KumPong   | must     | S2-05, S3-03                                           |
-| S3-05 | [#49](https://github.com/Mendwells/mendwells/issues/49) | web: Quotation Builder               | KumPong   | must     | S1-11, S1-12, S2-09, S3-03, S3-04                      |
-| S3-06 | [#50](https://github.com/Mendwells/mendwells/issues/50) | inventory: ปรับสต็อก/ledger            | qonnow    | must     | S2-09                                                  |
-| S3-07 | [#51](https://github.com/Mendwells/mendwells/issues/51) | inventory: ตัดสต็อก idempotent         | qonnow    | must     | S3-06                                                  |
-| S3-08 | [#52](https://github.com/Mendwells/mendwells/issues/52) | web: หน้าอะไหล่/ledger                 | qonnow    | must     | S1-11, S1-12, S2-09, S3-06                             |
-| S3-09 | [#53](https://github.com/Mendwells/mendwells/issues/53) | web: หน้ารายละเอียด ticket             | SaBo4K    | must     | S2-04, S2-05, S2-12, S2-14                             |
-| S3-10 | [#54](https://github.com/Mendwells/mendwells/issues/54) | ตรวจรับ M1                            | KumPong   | must     | S2-07, S2-10, S2-11, S2-13, S3-05, S3-07, S3-08, S3-09 |
-| S4-01 | [#55](https://github.com/Mendwells/mendwells/issues/55) | Contract: public portal              | KumPong   | must     | S3-01                                                  |
-| S4-02 | [#56](https://github.com/Mendwells/mendwells/issues/56) | repair: public API + ปฏิเสธใบ         | KumPong   | must     | S3-04, S4-01                                           |
-| S4-03 | [#57](https://github.com/Mendwells/mendwells/issues/57) | gateway: หน้า public                  | KumPong   | must     | S4-01, S4-02                                           |
-| S4-04 | [#58](https://github.com/Mendwells/mendwells/issues/58) | gateway: rate limit                  | KumPong   | must     | S1-04                                                  |
-| S4-05 | [#59](https://github.com/Mendwells/mendwells/issues/59) | repair: saga อนุมัติ ⭐                 | KumPong   | must     | S2-02, S3-04, S3-07, S4-01                             |
-| S4-06 | [#60](https://github.com/Mendwells/mendwells/issues/60) | repair: reconciler                   | KumPong   | must     | S4-05                                                  |
-| S4-07 | [#61](https://github.com/Mendwells/mendwells/issues/61) | test: saga ล้มเหลว                    | KumPong   | must     | S4-05, S4-06                                           |
-| S4-08 | [#62](https://github.com/Mendwells/mendwells/issues/62) | inventory: คืนสต็อก                    | qonnow    | should   | S3-07                                                  |
-| S4-09 | [#63](https://github.com/Mendwells/mendwells/issues/63) | inventory+web: ของใกล้หมด             | qonnow    | should   | S2-09, S3-08                                           |
-| S4-10 | [#64](https://github.com/Mendwells/mendwells/issues/64) | web: portal สถานะงาน ⭐              | SaBo4K    | must     | S1-11, S1-12, S4-01, S4-03                             |
-| S4-11 | [#65](https://github.com/Mendwells/mendwells/issues/65) | web: portal อนุมัติ/ปฏิเสธ ⭐            | SaBo4K    | must     | S4-02, S4-05, S4-10                                    |
-| S4-12 | [#66](https://github.com/Mendwells/mendwells/issues/66) | repair: พนักงานอนุมัติแทน                | KumPong   | should   | S4-05                                                  |
-| S4-13 | [#67](https://github.com/Mendwells/mendwells/issues/67) | web: แจ้งเตือนอนุมัติมีปัญหา                | SaBo4K    | must     | S3-09, S4-05                                           |
-| S4-14 | [#68](https://github.com/Mendwells/mendwells/issues/68) | ตรวจรับ M2                            | KumPong   | must     | S4-03, S4-04, S4-06, S4-07, S4-11, S4-13               |
-| S5-01 | [#69](https://github.com/Mendwells/mendwells/issues/69) | seed ข้าม service                     | KumPong   | must     | S1-02, S1-08, S2-09, S3-04                             |
-| S5-02 | [#70](https://github.com/Mendwells/mendwells/issues/70) | E2E flow หลัก                         | KumPong   | must     | S4-11, S5-01                                           |
-| S5-03 | [#71](https://github.com/Mendwells/mendwells/issues/71) | E2E service ล่ม                       | KumPong   | must     | S4-06, S5-02                                           |
-| S5-04 | [#72](https://github.com/Mendwells/mendwells/issues/72) | ใบเสนอราคางานเพิ่ม                     | KumPong   | should   | S3-05, S4-05                                           |
-| S5-05 | [#73](https://github.com/Mendwells/mendwells/issues/73) | web: จัดการผู้ใช้                        | qonnow    | must     | S1-02, S1-11, S1-12                                    |
-| S5-06 | [#74](https://github.com/Mendwells/mendwells/issues/74) | Contract: media                      | SaBo4K    | should   | S0-11                                                  |
-| S5-07 | [#75](https://github.com/Mendwells/mendwells/issues/75) | media: อัปโหลดและรายการรูป             | SaBo4K    | should   | S5-06                                                  |
-| S5-08 | [#76](https://github.com/Mendwells/mendwells/issues/76) | media: `/internal/media`             | SaBo4K    | should   | S5-07                                                  |
-| S5-09 | [#77](https://github.com/Mendwells/mendwells/issues/77) | gateway: สิทธิ์รูปแนบ                    | KumPong   | should   | S2-06, S4-03, S5-07, S5-08                             |
-| S5-10 | [#78](https://github.com/Mendwells/mendwells/issues/78) | web: อัปโหลดและดูรูป                    | SaBo4K    | should   | S3-09, S4-10, S5-07, S5-09                             |
-| S5-11 | [#79](https://github.com/Mendwells/mendwells/issues/79) | web: QR และใบรับซ่อม                   | SaBo4K    | should   | S3-09, S4-10                                           |
-| S5-12 | [#80](https://github.com/Mendwells/mendwells/issues/80) | web: เก็บงานมือถือ                      | SaBo4K    | must     | S4-11, S5-11                                           |
-| S5-13 | [#81](https://github.com/Mendwells/mendwells/issues/81) | เตรียม deploy                         | KumPong   | could    | S4-04, S4-14                                           |
-| S6-01 | [#82](https://github.com/Mendwells/mendwells/issues/82) | ทดสอบก่อนปล่อย                         | KumPong   | must     | S5-03, S5-05, S5-12                                    |
-| S6-02 | [#83](https://github.com/Mendwells/mendwells/issues/83) | deploy production                    | KumPong   | could    | S5-13, S6-01                                           |
-| S6-03 | [#84](https://github.com/Mendwells/mendwells/issues/84) | README สำหรับพอร์ต                     | KumPong   | must     | S4-14, S5-12                                           |
-| S6-04 | [#85](https://github.com/Mendwells/mendwells/issues/85) | วิดีโอ demo                            | qonnow    | should   | S6-01                                                  |
-| S6-05 | [#86](https://github.com/Mendwells/mendwells/issues/86) | web: แก้ตาม feedback                  | SaBo4K    | should   | S6-01                                                  |
-| S6-06 | [#87](https://github.com/Mendwells/mendwells/issues/87) | ปล่อย v1.0.0                          | KumPong   | must     | S6-01, S6-03                                           |
-| S6-07 | [#88](https://github.com/Mendwells/mendwells/issues/88) | ใบเสนอราคา PDF                       | ยังไม่กำหนด | could    | S3-05                                                  |
-| S6-08 | [#89](https://github.com/Mendwells/mendwells/issues/89) | แจ้งเตือน LINE                         | ยังไม่กำหนด | could    | S4-05                                                  |
-| S6-09 | [#90](https://github.com/Mendwells/mendwells/issues/90) | Dashboard สรุป                        | ยังไม่กำหนด | could    | S3-09, S4-05                                           |
+| รหัส   | Issue                                                   | งาน                                  | Owner   | Priority | ขึ้นกับ                                                   |
+| ----- | ------------------------------------------------------- | ------------------------------------ | ------- | -------- | ------------------------------------------------------ |
+| S2-01 | [#31](https://github.com/Mendwells/mendwells/issues/31) | Contract: ticket/history             | KumPong | must     | —                                                      |
+| S2-02 | [#32](https://github.com/Mendwells/mendwells/issues/32) | repair: client ไป customer/inventory | KumPong | must     | —                                                      |
+| S2-03 | [#33](https://github.com/Mendwells/mendwells/issues/33) | repair: สร้าง/รายการ/ดู ticket         | KumPong | must     | S1-05, S2-01, S2-02                                    |
+| S2-04 | [#34](https://github.com/Mendwells/mendwells/issues/34) | repair: มอบหมายช่าง/วินิจฉัย             | KumPong | must     | S2-03                                                  |
+| S2-05 | [#35](https://github.com/Mendwells/mendwells/issues/35) | repair: state machine + log          | KumPong | must     | S2-03, S2-04                                           |
+| S2-06 | [#36](https://github.com/Mendwells/mendwells/issues/36) | repair: internal tickets             | KumPong | must     | S2-03                                                  |
+| S2-07 | [#37](https://github.com/Mendwells/mendwells/issues/37) | gateway: `/history`                  | KumPong | must     | S1-04, S1-09, S2-01, S2-06                             |
+| S2-08 | [#38](https://github.com/Mendwells/mendwells/issues/38) | Contract: part                       | qonnow  | must     | —                                                      |
+| S2-09 | [#39](https://github.com/Mendwells/mendwells/issues/39) | inventory: CRUD อะไหล่                | qonnow  | must     | S2-08                                                  |
+| S2-10 | [#40](https://github.com/Mendwells/mendwells/issues/40) | inventory: internal parts/check      | qonnow  | must     | S2-09                                                  |
+| S2-11 | [#41](https://github.com/Mendwells/mendwells/issues/41) | web: หน้าค้นประวัติ                      | qonnow  | must     | S1-10, S1-11, S1-12, S2-07                             |
+| S2-12 | [#42](https://github.com/Mendwells/mendwells/issues/42) | web: รายการ ticket                   | SaBo4K  | must     | S1-11, S1-12, S2-03                                    |
+| S2-13 | [#43](https://github.com/Mendwells/mendwells/issues/43) | web: ฟอร์มสร้าง ticket                 | SaBo4K  | must     | S1-08, S1-11, S1-12, S2-03                             |
+| S2-14 | [#44](https://github.com/Mendwells/mendwells/issues/44) | identity: รายชื่อช่าง                   | KumPong | must     | S1-02                                                  |
+| S3-01 | [#45](https://github.com/Mendwells/mendwells/issues/45) | Contract: quotation                  | KumPong | must     | S2-01                                                  |
+| S3-02 | [#46](https://github.com/Mendwells/mendwells/issues/46) | repair: คิดเงิน                        | KumPong | must     | —                                                      |
+| S3-03 | [#47](https://github.com/Mendwells/mendwells/issues/47) | repair: ใบร่าง                        | KumPong | must     | S1-05, S2-02, S2-03, S3-01, S3-02                      |
+| S3-04 | [#48](https://github.com/Mendwells/mendwells/issues/48) | repair: ส่งใบ/เวอร์ชัน                  | KumPong | must     | S2-05, S3-03                                           |
+| S3-05 | [#49](https://github.com/Mendwells/mendwells/issues/49) | web: Quotation Builder               | KumPong | must     | S1-11, S1-12, S2-09, S3-03, S3-04                      |
+| S3-06 | [#50](https://github.com/Mendwells/mendwells/issues/50) | inventory: ปรับสต็อก/ledger            | qonnow  | must     | S2-09                                                  |
+| S3-07 | [#51](https://github.com/Mendwells/mendwells/issues/51) | inventory: ตัดสต็อก idempotent         | qonnow  | must     | S3-06                                                  |
+| S3-08 | [#52](https://github.com/Mendwells/mendwells/issues/52) | web: หน้าอะไหล่/ledger                 | qonnow  | must     | S1-11, S1-12, S2-09, S3-06                             |
+| S3-09 | [#53](https://github.com/Mendwells/mendwells/issues/53) | web: หน้ารายละเอียด ticket             | SaBo4K  | must     | S2-04, S2-05, S2-12, S2-14                             |
+| S3-10 | [#54](https://github.com/Mendwells/mendwells/issues/54) | ตรวจรับ M1                            | KumPong | must     | S2-07, S2-10, S2-11, S2-13, S3-05, S3-07, S3-08, S3-09 |
+| S4-01 | [#55](https://github.com/Mendwells/mendwells/issues/55) | Contract: public portal              | KumPong | must     | S3-01                                                  |
+| S4-02 | [#56](https://github.com/Mendwells/mendwells/issues/56) | repair: public API + ปฏิเสธใบ         | KumPong | must     | S3-04, S4-01                                           |
+| S4-03 | [#57](https://github.com/Mendwells/mendwells/issues/57) | gateway: หน้า public                  | KumPong | must     | S4-01, S4-02                                           |
+| S4-04 | [#58](https://github.com/Mendwells/mendwells/issues/58) | gateway: rate limit                  | KumPong | must     | S1-04                                                  |
+| S4-05 | [#59](https://github.com/Mendwells/mendwells/issues/59) | repair: saga อนุมัติ ⭐                 | KumPong | must     | S2-02, S3-04, S3-07, S4-01                             |
+| S4-06 | [#60](https://github.com/Mendwells/mendwells/issues/60) | repair: reconciler                   | KumPong | must     | S4-05                                                  |
+| S4-07 | [#61](https://github.com/Mendwells/mendwells/issues/61) | test: saga ล้มเหลว                    | KumPong | must     | S4-05, S4-06                                           |
+| S4-08 | [#62](https://github.com/Mendwells/mendwells/issues/62) | inventory: คืนสต็อก                    | qonnow  | should   | S3-07                                                  |
+| S4-09 | [#63](https://github.com/Mendwells/mendwells/issues/63) | inventory+web: ของใกล้หมด             | qonnow  | should   | S2-09, S3-08                                           |
+| S4-10 | [#64](https://github.com/Mendwells/mendwells/issues/64) | web: portal สถานะงาน ⭐              | SaBo4K  | must     | S1-11, S1-12, S4-01, S4-03                             |
+| S4-11 | [#65](https://github.com/Mendwells/mendwells/issues/65) | web: portal อนุมัติ/ปฏิเสธ ⭐            | SaBo4K  | must     | S4-02, S4-05, S4-10                                    |
+| S4-12 | [#66](https://github.com/Mendwells/mendwells/issues/66) | repair: พนักงานอนุมัติแทน                | KumPong | should   | S4-05                                                  |
+| S4-13 | [#67](https://github.com/Mendwells/mendwells/issues/67) | web: แจ้งเตือนอนุมัติมีปัญหา                | SaBo4K  | must     | S3-09, S4-05                                           |
+| S4-14 | [#68](https://github.com/Mendwells/mendwells/issues/68) | ตรวจรับ M2                            | KumPong | must     | S4-03, S4-04, S4-06, S4-07, S4-11, S4-13               |
+| S5-01 | [#69](https://github.com/Mendwells/mendwells/issues/69) | seed ข้าม service                     | KumPong | must     | S1-02, S1-08, S2-09, S3-04                             |
+| S5-02 | [#70](https://github.com/Mendwells/mendwells/issues/70) | E2E flow หลัก                         | KumPong | must     | S4-11, S5-01                                           |
+| S5-03 | [#71](https://github.com/Mendwells/mendwells/issues/71) | E2E service ล่ม                       | KumPong | must     | S4-06, S5-02                                           |
+| S5-04 | [#72](https://github.com/Mendwells/mendwells/issues/72) | ใบเสนอราคางานเพิ่ม                     | KumPong | should   | S3-05, S4-05                                           |
+| S5-05 | [#73](https://github.com/Mendwells/mendwells/issues/73) | web: จัดการผู้ใช้                        | qonnow  | must     | S1-02, S1-11, S1-12                                    |
+| S5-06 | [#74](https://github.com/Mendwells/mendwells/issues/74) | Contract: media                      | SaBo4K  | should   | S0-11                                                  |
+| S5-07 | [#75](https://github.com/Mendwells/mendwells/issues/75) | media: อัปโหลดและรายการรูป             | SaBo4K  | should   | S5-06                                                  |
+| S5-08 | [#76](https://github.com/Mendwells/mendwells/issues/76) | media: `/internal/media`             | SaBo4K  | should   | S5-07                                                  |
+| S5-09 | [#77](https://github.com/Mendwells/mendwells/issues/77) | gateway: สิทธิ์รูปแนบ                    | KumPong | should   | S2-06, S4-03, S5-07, S5-08                             |
+| S5-10 | [#78](https://github.com/Mendwells/mendwells/issues/78) | web: อัปโหลดและดูรูป                    | SaBo4K  | should   | S3-09, S4-10, S5-07, S5-09                             |
+| S5-11 | [#79](https://github.com/Mendwells/mendwells/issues/79) | web: QR และใบรับซ่อม                   | SaBo4K  | should   | S3-09, S4-10                                           |
+| S5-12 | [#80](https://github.com/Mendwells/mendwells/issues/80) | web: เก็บงานมือถือ                      | SaBo4K  | must     | S4-11, S5-11                                           |
+| S5-13 | [#81](https://github.com/Mendwells/mendwells/issues/81) | เตรียม deploy                         | KumPong | could    | S4-04, S4-14                                           |
+| S6-01 | [#82](https://github.com/Mendwells/mendwells/issues/82) | ทดสอบก่อนปล่อย                         | KumPong | must     | S5-03, S5-05, S5-12                                    |
+| S6-02 | [#83](https://github.com/Mendwells/mendwells/issues/83) | deploy production                    | KumPong | could    | S5-13, S6-01                                           |
+| S6-03 | [#84](https://github.com/Mendwells/mendwells/issues/84) | README สำหรับพอร์ต                     | KumPong | must     | S4-14, S5-12                                           |
+| S6-04 | [#85](https://github.com/Mendwells/mendwells/issues/85) | วิดีโอ demo                            | qonnow  | should   | S6-01                                                  |
+| S6-05 | [#86](https://github.com/Mendwells/mendwells/issues/86) | web: แก้ตาม feedback                  | SaBo4K  | should   | S6-01                                                  |
+| S6-06 | [#87](https://github.com/Mendwells/mendwells/issues/87) | ปล่อย v1.0.0                          | KumPong | must     | S6-01, S6-03                                           |
+| S6-07 | [#88](https://github.com/Mendwells/mendwells/issues/88) | ใบเสนอราคา PDF                       | qonnow  | could    | S3-05                                                  |
+| S6-08 | [#89](https://github.com/Mendwells/mendwells/issues/89) | แจ้งเตือน LINE                         | KumPong | could    | S4-05                                                  |
+| S6-09 | [#90](https://github.com/Mendwells/mendwells/issues/90) | Dashboard สรุป                        | SaBo4K  | could    | S3-09, S4-05                                           |
 
 ---
 
@@ -1080,7 +1080,7 @@ Deploy จริงตามผลของ S5-13 ถ้าทีมเลือ
 
 - **Issue:** [#88](https://github.com/Mendwells/mendwells/issues/88)
 - **Labels:** `type:feature` `svc:web` `svc:repair` `priority:could` `sprint:6`
-- **Owner:** ยังไม่กำหนด
+- **Owner:** qonnow
 - **Requirement:** FR-61
 - **ขึ้นกับ:** S3-05
 
@@ -1095,7 +1095,7 @@ Deploy จริงตามผลของ S5-13 ถ้าทีมเลือ
 
 - **Issue:** [#89](https://github.com/Mendwells/mendwells/issues/89)
 - **Labels:** `type:feature` `svc:repair` `priority:could` `sprint:6`
-- **Owner:** ยังไม่กำหนด
+- **Owner:** KumPong
 - **Requirement:** FR-62
 - **ขึ้นกับ:** S4-05
 
@@ -1111,7 +1111,7 @@ Deploy จริงตามผลของ S5-13 ถ้าทีมเลือ
 
 - **Issue:** [#90](https://github.com/Mendwells/mendwells/issues/90)
 - **Labels:** `type:feature` `svc:web` `svc:repair` `priority:could` `sprint:6`
-- **Owner:** ยังไม่กำหนด
+- **Owner:** SaBo4K
 - **Requirement:** FR-63
 - **ขึ้นกับ:** S3-09, S4-05
 
