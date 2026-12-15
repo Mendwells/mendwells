@@ -52,6 +52,8 @@ jobs:
         run: pnpm build
       - name: Typecheck
         run: pnpm typecheck
+      - name: Test shared packages
+        run: pnpm --filter "./packages/*" --if-present test
       - name: Create service databases
         run: psql "postgres://mendwell:mendwell@localhost:5432/postgres" -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
       - name: Test every service (each against its own database)

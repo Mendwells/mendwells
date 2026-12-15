@@ -197,12 +197,12 @@ Enum ที่ service อื่นต้องรู้ (เช่น `ticket_s
 
 ### stock_deductions (ใหม่ — หัวใจของ idempotency)
 
-| คอลัมน์                   | ชนิด                       | หมายเหตุ                                     |
-| ----------------------- | ------------------------- | ------------------------------------------- |
-| idempotency_key         | text NOT NULL **UNIQUE**  | repair ส่ง `quotation:<quotationId>`         |
-| ticket_id, quotation_id | uuid NOT NULL             | soft ref                                    |
-| status                  | deduction_status NOT NULL | `DEDUCTED` → `RELEASED` (ถ้าคืนของ)           |
-| items                   | jsonb NOT NULL            | `[{partId, qty}]` ที่ตัดจริง (เก็บไว้ตอบซ้ำ/คืนของ) |
+| คอลัมน์                   | ชนิด                       | หมายเหตุ                                          |
+| ----------------------- | ------------------------- | ------------------------------------------------ |
+| idempotency_key         | text NOT NULL **UNIQUE**  | repair ส่ง `quotation:<quotationId>`              |
+| ticket_id, quotation_id | uuid NOT NULL             | soft ref                                         |
+| status                  | deduction_status NOT NULL | `DEDUCTED` → `RELEASED` (ถ้าคืนของ)                |
+| items                   | jsonb NOT NULL            | `[{partId, quantity}]` ที่ตัดจริง (เก็บไว้ตอบซ้ำ/คืนของ) |
 
 เรียกซ้ำด้วย key เดิม → คืนผลเดิม **ไม่ตัดซ้ำ** ([ADR-0004](adr/0004-stock-deduction.md))
 

@@ -9,6 +9,7 @@
 ## Decision
 
 1. request/response ทุกตัวนิยามด้วย **Zod** ใน `packages/contracts/src/schemas/` (หนึ่งไฟล์ต่อโดเมน, เจ้าของ service เป็นเจ้าของไฟล์)
+   - **ข้อยกเว้น:** schema ของ internal API (`/internal/*`) ทุก service รวมอยู่ใน `internal.ts` ไฟล์เดียว เจ้าของคือ KumPong เพราะเป็นสัญญาระหว่างสองฝั่งที่ต้องล็อกพร้อมกัน — การแก้ต้องให้เจ้าของ service ผู้ให้บริการรีวิวด้วย (ตัดสินใจใน PLAN-003)
 2. แต่ละ service ใช้ `@hono/zod-openapi` → validation + `/openapi.json` + Scalar UI ของตัวเอง
 3. **Web** เรียกผ่าน gateway; type ของ request/response มาจาก `@mendwell/contracts` (web พึ่ง contracts ไม่พึ่ง service ใดๆ)
 4. service เรียกกันผ่าน `service-client` ที่ parse response ด้วย schema ใน contracts
