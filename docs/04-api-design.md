@@ -123,6 +123,63 @@
 | repair    | `GET /internal/tickets/:id/summary`                                        | gateway | ตรวจสิทธิ์ ticket ก่อนส่งต่อไป media                                                 |     ✅     |
 | media     | `GET /internal/media?ticketId=&visible=`                                   | gateway | รายการรูป + presigned URL                                                       |     ✅     |
 
+### รายละเอียด request/response
+
+Schema จริงอยู่ใน `packages/contracts/src/schemas/internal.ts` (รายการทั้งหมดดูที่ `INTERNAL_ENDPOINTS`) — ถ้าแก้ schema ให้แก้หัวข้อนี้ใน PR เดียวกัน
+
+**กติการ่วม**
+
+- `id` ทุกตัวเป็น UUID ที่ถูกรูปแบบตาม RFC 9562 ค่าคงที่ใน seed จึงต้องเป็นแบบ `00000000-0000-4000-8000-000000000001` (แบบ `11111111-1111-1111-1111-111111111111` ไม่ผ่าน)
+- `ids` และ `deviceIds` คั่นด้วย comma ไม่มีช่องว่าง ต้องมีอย่างน้อย 1 ตัว — ตอบเฉพาะตัวที่พบ **id ที่ไม่พบไม่ใช่ error** และไม่พบเลยได้ `200` พร้อม `data: []`
+- เงินและวันเวลาเป็นไปตาม §8 (`"1250.00"`, `"2026-01-31T08:00:00Z"`)
+- field ที่เขียนว่า _null ได้_ ต้องส่งมาเสมอ ห้ามละ
+- Error ที่ทุก endpoint ตอบได้: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `500 INTERNAL_ERROR` (รูปแบบตาม §7)
+
+**customer** — _ผู้ให้บริการ: qonnow_
+
+| Endpoint                    | Request            | Response `200`                                                                                      | Error เพิ่ม       |
+| --------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- | --------------- |
+| `GET /internal/devices/:id` | path `id`          | `{id, type, brandModel, identifierNo, customer: {id, name, phone}}`                                 | `404 NOT_FOUND` |
+| `GET /internal/search`      | query `q` (ห้ามว่าง) | `{data: [{id, name, phone, devices: [{id, type, brandModel, identifierNo}]}]}` ไม่พบเลยได้ `data: []` | —               |
+
+**inventory** — _ผู้ให้บริการ: qonnow_
+
+| Endpoint                                       | Request                                                                     | Response `200`                                              | Error เพิ่ม                |
+| ---------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------ |
+| `GET /internal/parts`                          | query `ids`                                                                 | `{data: [{id, sku, name, unitPrice, isActive}]}`            | —                        |
+| `POST /internal/stock/check`                   | body `{items: [{partId, quantity}]}`                                        | `{sufficient, shortages: [{partId, requested, available}]}` | —                        |
+| `POST /internal/stock/deductions`              | body `{idempotencyKey, ticketId, quotationId, items: [{partId, quantity}]}` | `{status}`                                                  | `409 INSUFFICIENT_STOCK` |
+| `POST /internal/stock/deductions/:key/release` | path `key` (encode เป็น URL) ไม่มี body                                        | `{status}`                                                  | `404 NOT_FOUND`          |
+
+- `items` ต้องมีอย่างน้อย 1 รายการ และ `quantity` เป็นจำนวนเต็มมากกว่า 0; `partId` เดียวกันอาจมาหลายแถว **ให้รวมจำนวนก่อนเทียบสต็อก**
+- `idempotencyKey` และ `key` เป็น `quotation:<quotationId>` และใน deductions ต้องตรงกับ `quotationId` ใน body
+- `stock/check` ตอบ `200` เสมอแม้ของไม่พอ เพราะเป็นแค่การเตือน ไม่จอง — `shortages` มีเฉพาะตัวที่ไม่พอ และเป็น `[]` เมื่อ `sufficient` เป็น `true`; part ที่ไม่พบให้นับว่า `available` เป็น 0
+- `status` ของทั้ง deductions และ release เป็น `deduction_status` (`DEDUCTED` | `RELEASED`)
+- deductions สำเร็จหรือเรียกซ้ำด้วย key เดิมได้ `DEDUCTED`; **ถ้า key นั้นถูก release ไปแล้วได้ `200 {status: "RELEASED"}`** ไม่ตัดซ้ำและไม่มี error code ใหม่ — repair จึง**ต้องอนุมัติใบเฉพาะเมื่อได้ `DEDUCTED`** ห้ามดูแค่ HTTP 200
+- `release` สำเร็จหรือเรียกซ้ำได้ `RELEASED` ไม่คืนของซ้ำ
+
+**repair** — _ผู้ให้บริการ: KumPong_
+
+| Endpoint                              | Request           | Response `200`                                                                                                                      | Error เพิ่ม       |
+| ------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `GET /internal/tickets`               | query `deviceIds` | `{data: [{id, ticketCode, deviceId, status, issueDescription, finalCost, createdAt, completedAt, deliveredAt}]}`                    | —               |
+| `GET /internal/public/tickets/:token` | path `token`      | `{ticketId, ticketCode, status, customerPhone, device: {type, label, identifier}, timeline: [{status, at}], activeQuotationStatus}` | `404 NOT_FOUND` |
+| `GET /internal/tickets/:id/summary`   | path `id`         | `{id, status, technicianId}`                                                                                                        | `404 NOT_FOUND` |
+
+- `finalCost`, `completedAt`, `deliveredAt`, `technicianId` และ `activeQuotationStatus` null ได้
+- `ticketId` ใน public มีไว้ให้ gateway เรียก media ต่อ **gateway ต้องตัดออกก่อนตอบลูกค้า**
+- **การ mask ทำที่ repair** ก่อนส่งออก: `customerPhone` เป็นรูปแบบ `081-xxx-5678` และ `identifier` (ทะเบียน/Serial) มีเฉพาะ 4 ตัวท้ายหลังตัดช่องว่างและขีด — schema ไม่รับค่าดิบ ส่วน `devices/:id` และ `search` ที่ใช้ฝั่ง staff ส่งค่าดิบ
+- `activeQuotationStatus` เป็น `SENT`, `APPROVING` หรือ null — portal ต้องใช้ค่านี้ตอน poll เพราะเมื่อสต็อกไม่พอ ใบกลับเป็น `SENT` แต่สถานะ ticket ไม่เปลี่ยน (§5)
+
+**media** — _ผู้ให้บริการ: SaBo4K_
+
+| Endpoint              | Request                                                   | Response `200`                                                            | Error เพิ่ม |
+| --------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- | --------- |
+| `GET /internal/media` | query `ticketId`, `visible` (`true`/`false`, ไม่ส่ง = ทุกรูป) | `{data: [{id, url, contentType, caption, visibleToCustomer, createdAt}]}` | —         |
+
+- `url` เป็น presigned URL; `contentType` เป็น `image/jpeg`, `image/png` หรือ `image/webp`; `caption` null ได้
+- media ไม่รู้ว่า ticket มีจริงไหม ticket ที่ไม่มีรูปหรือไม่มีอยู่จึงได้ `data: []`
+
 ## 5. Saga การอนุมัติ (หัวใจของระบบ)
 
 เดิม (monolith) ทำใน DB transaction เดียว ตอนนี้ quotation/ticket อยู่ **repair DB** ส่วนสต็อกอยู่ **inventory DB** → ไม่มี transaction ร่วม จึงใช้ **orchestrated saga** โดย repair เป็นผู้ควบคุม และ inventory เป็น **idempotent** ([ADR-0004](adr/0004-stock-deduction.md))
@@ -152,7 +209,7 @@ sequenceDiagram
   end
 ```
 
-**Reconciler** (job ใน repair ทุก `APPROVAL_RECONCILE_INTERVAL_SECONDS` วินาที): หา quotation ที่ `APPROVING` นานกว่า `APPROVAL_STUCK_AFTER_SECONDS` แล้ว **เรียก deductions ซ้ำด้วย key เดิม** → inventory คืนผลเดิม (ไม่ตัดซ้ำ) → repair ทำ TX2 หรือ TX2' ให้จบ
+**Reconciler** (job ใน repair ทุก `APPROVAL_RECONCILE_INTERVAL_SECONDS` วินาที): หา quotation ที่ `APPROVING` นานกว่า `APPROVAL_STUCK_AFTER_SECONDS` แล้ว **เรียก deductions ซ้ำด้วย key เดิม** → inventory คืนผลเดิม (ไม่ตัดซ้ำ) → repair ทำ TX2 หรือ TX2' ให้จบ (ทำ TX2 เฉพาะเมื่อ `status` เป็น `DEDUCTED`)
 
 | เหตุการณ์ที่ต้องรอดได้                       | ทำไมรอด                                                                       |
 | -------------------------------------- | ----------------------------------------------------------------------------- |
@@ -162,7 +219,7 @@ sequenceDiagram
 | สต็อกไม่พอ                               | inventory rollback ทั้งก้อน ไม่มีการตัดครึ่งๆ กลางๆ                                   |
 | ปรับสต็อกด้วยมือพร้อมกับการตัด                | `UPDATE ... WHERE stock_qty >= q` เป็น atomic ต่อแถว + `CHECK (stock_qty >= 0)` |
 
-**ฝั่ง portal:** ถ้าได้ `202 APPROVING` ให้แสดง "กำลังยืนยันการอนุมัติ" แล้ว poll `GET /public/tickets/:token` จนสถานะเปลี่ยน  
+**ฝั่ง portal:** ถ้าได้ `202 APPROVING` ให้แสดง "กำลังยืนยันการอนุมัติ" แล้ว poll `GET /public/tickets/:token` จน `status` หรือ `activeQuotationStatus` เปลี่ยน  
 **ฝั่ง staff:** ใบที่ `APPROVING` นานเกินปกติ หรือถูกตีกลับด้วยสต็อกไม่พอ ต้องเห็นเป็นแจ้งเตือนในหน้า ticket (Open Question Q2)
 
 ## 6. Ticket State Machine

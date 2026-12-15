@@ -91,7 +91,7 @@ ID ใช้อ้างอิงใน Issue, PR และ test (เช่น `
 **FR-50 Public portal**
 
 - token ผิด → `404` (ไม่บอกว่ามี ticket หรือไม่)
-- response ห้ามมีข้อมูลภายใน (ชื่อช่าง, ต้นทุน, user id); เบอร์โทรถ้าแสดงต้อง mask เช่น `081-xxx-5678`
+- response ห้ามมีข้อมูลภายใน (ชื่อช่าง, ต้นทุน, user id); เบอร์โทรถ้าแสดงต้อง mask เช่น `081-xxx-5678` และทะเบียน/Serial แสดงเฉพาะ 4 ตัวท้าย
 
 ## 3. Non-Functional Requirements
 
