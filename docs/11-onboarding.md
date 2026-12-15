@@ -76,6 +76,8 @@ pnpm dev
 
 ขอบเขตเต็มอยู่ใน [05 §3](05-team-and-ownership.md) ส่วนงานที่หยิบได้เลยอยู่ใน [รายการ Issue ของ Sprint 0–1](sprints/sprint-0-1-issues.md)
 
+**อ่านต่อ:** [คู่มือลงมือ Sprint 0](sprints/sprint-0-guide.md) เขียนไว้ให้ KumPong แต่มีประโยชน์ถ้าอยากรู้ว่า `service-kit` และสัญญา internal API ที่ต้องใช้หน้าตาเป็นอย่างไร
+
 กติกาที่พลาดบ่อย:
 
 - **ห้าม import ข้าม `services/*`** และห้ามต่อ database ของ service อื่น — เรียกผ่าน HTTP เท่านั้น
@@ -124,7 +126,7 @@ git commit -m "feat(customer): add customer crud"
 git push -u origin feat/12-customer-crud
 ```
 
-> `pnpm dev` สร้าง `apps/web/AGENTS.md` และแก้ `apps/web/next-env.d.ts` ให้เอง (มาจาก Next.js) — **อย่า commit สองไฟล์นี้** ใน PR ของงานอื่น จึงไม่แนะนำให้ใช้ `git add .`
+> ไม่แนะนำให้ใช้ `git add .` เพราะไฟล์ที่ไม่เกี่ยวกับงานอาจติดไปใน PR
 
 push ครั้งแรกจะมีหน้าต่างให้ล็อกอิน GitHub ผ่านเบราว์เซอร์
 

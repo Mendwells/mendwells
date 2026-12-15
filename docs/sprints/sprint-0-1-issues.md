@@ -8,6 +8,8 @@
 2. เปิด Issue ตามลำดับในไฟล์นี้: หัวข้อ = ชื่อ Issue, ส่วนที่เหลือ = เนื้อหา แล้วตั้ง label, assignee และ milestone (`Sprint 0` / `Sprint 1`)
 3. รหัส `S0-01` ใช้อ้างกันในไฟล์นี้เท่านั้น — ตอนเปิดจริงให้แทน "ขึ้นกับ" ด้วยหมายเลข Issue ของ GitHub และติด `blocked` ถ้างานที่รออยู่ยังไม่เสร็จ
 
+ลงมือ S0-02 ถึง S0-09 ตาม [คู่มือลงมือ Sprint 0](sprint-0-guide.md) — ลำดับไฟล์ สัญญาของฟังก์ชัน test และจุดที่ต้องตัดสินใจก่อนเขียน
+
 ทุก Issue ต้องผ่าน Definition of Done ใน [05 §6](../05-team-and-ownership.md) ด้วย (ไม่เขียนซ้ำในแต่ละข้อ)
 
 ## ภาพรวม
@@ -160,6 +162,7 @@ Spike ส่วน OpenAPI: พิสูจน์ว่า schema จาก `con
 
 - [ ] service ที่ใช้ `createApp()` มี `/openapi.json` และ `/docs` (Scalar)
 - [ ] มี route ตัวอย่าง 1 เส้นที่ใช้ schema จาก `@mendwell/contracts` และแสดงใน `/docs`
+- [ ] ตอบ Spike ของ ADR-0002 ว่า Hono RPC (`hc`) ใช้กับหลาย app ได้ไหม โดย web ไม่ import type จาก service แล้วบันทึกผลและสถานะลง ADR
 
 ### S0-09 · `feat(gateway): add dev-only stub login`
 
