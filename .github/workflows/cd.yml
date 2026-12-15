@@ -54,31 +54,33 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
   deploy:
-    name: deploy (${{ matrix.service }})
+    name: deploy
     needs: publish-images
     # Disabled until the team sets the repository variable DEPLOY_ENABLED=true (see docs/08)
     if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     environment: production
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { service: gateway, hook: DEPLOY_HOOK_GATEWAY }
-          - { service: identity, hook: DEPLOY_HOOK_IDENTITY }
-          - { service: customer, hook: DEPLOY_HOOK_CUSTOMER }
-          - { service: repair, hook: DEPLOY_HOOK_REPAIR }
-          - { service: inventory, hook: DEPLOY_HOOK_INVENTORY }
-          - { service: media, hook: DEPLOY_HOOK_MEDIA }
     steps:
-      - name: Trigger deploy hook
+      # Each hook is referenced explicitly. Never dump the whole `secrets` context
+      # (toJSON(secrets)) into a step: it exposes every secret and GitHub flags it as malicious.
+      - name: Trigger deploy hooks
         env:
-          HOOKS: ${{ toJSON(secrets) }}
-          HOOK_NAME: ${{ matrix.hook }}
+          DEPLOY_HOOK_GATEWAY: ${{ secrets.DEPLOY_HOOK_GATEWAY }}
+          DEPLOY_HOOK_IDENTITY: ${{ secrets.DEPLOY_HOOK_IDENTITY }}
+          DEPLOY_HOOK_CUSTOMER: ${{ secrets.DEPLOY_HOOK_CUSTOMER }}
+          DEPLOY_HOOK_REPAIR: ${{ secrets.DEPLOY_HOOK_REPAIR }}
+          DEPLOY_HOOK_INVENTORY: ${{ secrets.DEPLOY_HOOK_INVENTORY }}
+          DEPLOY_HOOK_MEDIA: ${{ secrets.DEPLOY_HOOK_MEDIA }}
         run: |
-          url=$(echo "$HOOKS" | jq -r --arg k "$HOOK_NAME" '.[$k] // empty')
-          if [ -z "$url" ]; then
-            echo "Secret $HOOK_NAME is not set - skipping ${{ matrix.service }}"
-            exit 0
-          fi
-          curl --fail --silent --show-error -X POST "$url"
+          failed=0
+          for svc in gateway identity customer repair inventory media; do
+            var="DEPLOY_HOOK_$(echo "$svc" | tr '[:lower:]' '[:upper:]')"
+            url="${!var:-}"
+            if [ -z "$url" ]; then
+              echo "No hook set for $svc - skipping"
+              continue
+            fi
+            echo "Deploying $svc"
+            curl --fail --silent --show-error -X POST "$url" || failed=1
+          done
+          exit $failed
