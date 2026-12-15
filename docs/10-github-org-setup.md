@@ -7,7 +7,7 @@
 ## 1. สร้าง Organization
 
 1. github.com → รูปโปรไฟล์ → **Your organizations** → **New organization** → แพลน **Free**
-2. ตั้งชื่อ (ต้องไม่ซ้ำทั้ง GitHub) เช่น `mendwell-app`, `mendwell-dev`, `mendwell-team` — ชื่อนี้จะอยู่ใน URL ของ repo และ GHCR image (`ghcr.io/<org>/...`) แนะนำตัวพิมพ์เล็กล้วน
+2. ตั้งชื่อ (ต้องไม่ซ้ำทั้ง GitHub) — ชื่อที่ตั้งจริงคือ **`Mendwells`** ชื่อนี้อยู่ใน URL ของ repo (`github.com/Mendwells/mendwells`) และ GHCR image ซึ่งต้องเป็นตัวพิมพ์เล็กล้วน (`ghcr.io/mendwells/mendwells/<service>`)
 3. Contact email: อีเมลของ KumPong · "This organization belongs to: **My personal account**"
 4. ข้ามขั้นตอนเชิญสมาชิกไปก่อนก็ได้ (ทำในข้อ 2)
 
@@ -28,7 +28,7 @@ Org → **People** → **Invite member**
 Org → **Settings** → **Profile** → Upload new picture → เลือก `assets/brand/org-avatar.png` (500×500)  
 เพิ่ม Description: "Repair shop management system — ticket tracking, quotation approval, parts inventory"
 
-## 4. สร้าง Repo `mendwell`
+## 4. สร้าง Repo `mendwells`
 
 | ตัวเลือก                        | ค่า              | เหตุผล                                                                                        |
 | ----------------------------- | --------------- | -------------------------------------------------------------------------------------------- |
@@ -46,7 +46,7 @@ pnpm install                     # ตรวจว่ารันได้ก่
 git init -b main
 git add .
 git commit -m "chore: bootstrap repository structure and docs"
-git remote add origin https://github.com/<ORG>/mendwell.git
+git remote add origin https://github.com/Mendwells/mendwells.git
 git push -u origin main
 ```
 
@@ -65,20 +65,30 @@ git push -u origin main
 
 > Required status checks เลือกได้เฉพาะหลังจาก workflow รันสำเร็จอย่างน้อย 1 ครั้ง → เปิด PR ทดสอบแรกก่อน แล้วค่อยกลับมาเพิ่ม check `quality`, `docker-build`, `compose-validate`, `PR title`
 
+#### ค่าที่ตั้งจริง
+
+| รายการ                 | ค่า                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| Org / Repo             | `Mendwells` / `mendwells` (public)                                                         |
+| Ruleset                | `protect-main`                                                                             |
+| Bypass                 | Repository admin เฉพาะผ่าน pull request (เงื่อนไขการใช้ดู [08 §3](08-cicd-and-git-workflow.md)) |
+| วิธี merge               | Squash อย่างเดียว                                                                            |
+| Required status checks | `quality`, `docker-build`, `compose-validate`, `PR title`                                  |
+
 **Code security**: เปิด Dependabot alerts + Dependabot security updates · เปิด Secret scanning (ถ้ามี)
 
 **Actions → General**: Workflow permissions = _Read repository contents_ (workflow ที่ต้องเขียน เช่น `cd.yml` ขอ permission เองในไฟล์แล้ว)
 
 ## 7. Labels, Issues, Project Board
 
-1. Labels ตาม [05 §6](05-team-and-ownership.md) (สร้างด้วยมือ หรือใช้ `gh label create` ตามสคริปต์ใน TODO ที่ผมจะทำให้ภายหลัง)
+1. Labels ตาม [05 §7](05-team-and-ownership.md) — สร้างพร้อม Milestone ในข้อ 2 ได้ด้วย [`scripts/gh-bootstrap.sh`](../scripts/gh-bootstrap.sh) (วิธีใช้อยู่หัวไฟล์)
 2. Milestones: `Sprint 0` … `Sprint 6`
 3. Projects → New project (Board) → คอลัมน์ `Backlog` / `Ready` / `In progress` / `In review` / `Done`
-4. เปิด Issue จาก [06-roadmap.md](06-roadmap.md) ให้ครบ Sprint 0–1 ก่อน
+4. เปิด Issue จาก [06-roadmap.md](06-roadmap.md) ให้ครบ Sprint 0–1 ก่อน — ข้อความพร้อม copy อยู่ใน [sprints/sprint-0-1-issues.md](sprints/sprint-0-1-issues.md)
 
 ## 8. หลัง push ครั้งแรก
 
 - [ ] เปิด PR ทดสอบเล็กๆ (เช่นแก้ typo ใน README) → ดู CI รัน → เพิ่ม required checks
-- [ ] ให้ Bon และพี่นอร์ท clone + `pnpm install` + `pnpm db:up` ให้ได้ (จบ M0)
-- [ ] ใส่ CI badge ใน README (`![CI](https://github.com/<ORG>/mendwell/actions/workflows/ci.yml/badge.svg)`)
+- [ ] ให้ Bon และพี่นอร์ททำตาม [11-onboarding.md](11-onboarding.md): clone + `pnpm install` + `pnpm db:up` ให้ได้ (จบ M0)
+- [x] ใส่ CI badge ใน README (`https://github.com/Mendwells/mendwells/actions/workflows/ci.yml/badge.svg?branch=main`)
 - [ ] หลังจากนั้นบอกผมเพื่อทำไฟล์ TODO ส่วนตัวของ KumPong (ตามที่ตกลงกันว่าทำหลังขึ้น git เรียบร้อย)

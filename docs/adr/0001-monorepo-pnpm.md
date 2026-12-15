@@ -13,7 +13,7 @@ Web (Next.js) และ service ต่างๆ (Hono) เป็น TypeScript �
 ## Consequences
 
 - ✅ แก้ contract ที่เดียว ทุก service และ web เห็นพร้อมกัน, type error จับได้ตอน typecheck
-- ✅ CI ที่เดียว (matrix ต่อ service), PR เดียวแก้ได้ทั้ง provider และ consumer ของ endpoint
+- ✅ CI ที่เดียว, PR เดียวแก้ได้ทั้ง provider และ consumer ของ endpoint
 - ⚠️ ต้องรัน packages ในโหมด watch ระหว่างพัฒนา (`pnpm dev` จัดการให้)
 - ⚠️ Dockerfile ต้อง build จาก root context และใช้ `pnpm deploy` แยกเฉพาะ dependency ของ service นั้น
 - ⚠️ การอยู่ repo เดียวไม่ได้บังคับขอบเขต — ต้องระวังไม่ import ข้าม `services/*` (ห้ามเด็ดขาด ให้คุยผ่าน HTTP + contracts)

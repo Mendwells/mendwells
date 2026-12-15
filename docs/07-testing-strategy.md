@@ -6,8 +6,8 @@
 
 | ชั้น                      | เครื่องมือ                                       | ทดสอบอะไร                                                                  | ที่อยู่                                                  | ใน CI                        |
 | ----------------------- | --------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------- |
-| **Unit**                | Vitest                                        | pure logic: คิดเงิน, state machine, normalize เบอร์/ทะเบียน, ticket code/token | `*.test.ts` ข้างไฟล์ หรือ `services/<name>/tests/unit/` | ทุก PR (matrix ต่อ service)    |
-| **Service integration** | Vitest + `app.request()` + Postgres จริง       | route → service → DB **ของ service นั้น**; service ปลายทางถูก **mock**        | `services/<name>/tests/integration/`                 | ทุก PR (matrix ต่อ service)    |
+| **Unit**                | Vitest                                        | pure logic: คิดเงิน, state machine, normalize เบอร์/ทะเบียน, ticket code/token | `*.test.ts` ข้างไฟล์ หรือ `services/<name>/tests/unit/` | ทุก PR (job `quality`)        |
+| **Service integration** | Vitest + `app.request()` + Postgres จริง       | route → service → DB **ของ service นั้น**; service ปลายทางถูก **mock**        | `services/<name>/tests/integration/`                 | ทุก PR (job `quality`)        |
 | **Contract**            | Vitest + Zod ใน `packages/contracts`          | ผู้ให้บริการตอบตรง schema; ผู้เรียกใช้ schema เดียวกันแปลง response                  | `services/<name>/tests/contract/`                    | ทุก PR                        |
 | **System / E2E**        | Playwright บน `docker compose --profile full` | flow หลักผ่านเบราว์เซอร์ + ทุก service จริง                                      | `e2e/`                                               | ทุก PR เข้า `main` หรือ nightly |
 
@@ -59,7 +59,7 @@
 
 ## 5. Quality Gates
 
-- PR merge ไม่ได้ถ้า CI แดง (matrix ต่อ service ต้องเขียวทุกตัว)
+- PR merge ไม่ได้ถ้า CI แดง (job `quality` รัน test ทีละ service ตัวใดแดงก็แดงทั้ง job)
 - Coverage: **ไม่ไล่ตัวเลขรวม** — เป้า business logic (service + lib + state machine + saga) ≥ 80% line coverage แบบ soft target
 - Bug ที่เจอ → เขียน test ที่ทำให้แดงก่อนแก้ แล้วลิงก์ issue ใน commit
 
