@@ -31,14 +31,15 @@ docs(api): add approval saga sequence diagram
 
 ทำงานเมื่อมี PR และเมื่อ push เข้า `main` (ยกเลิกรันเก่าอัตโนมัติถ้ามี push ใหม่)
 
-| Job                                                                                     | ทำอะไร                                                                                                                                                                                                         | ล้มเมื่อ                                |
-| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `quality`                                                                               | `pnpm lint` (Biome) → `pnpm build` (contracts → service-kit → services → web) → `pnpm typecheck`                                                                                                               | โค้ดไม่ตามมาตรฐาน / type ผิด / build พัง |
-| `test-service` (**matrix 6 ตัว**: gateway, identity, customer, repair, inventory, media) | เปิด Postgres 17 เป็น service container → สร้าง DB `mendwell_<service>_test` → build `contracts` + `service-kit` → รัน migration ของ service นั้น (ถ้ามีโฟลเดอร์ `drizzle/`) → `pnpm --filter @mendwell/<service> test` | test แดง                             |
-| `docker-build` (**matrix 6 ตัว**)                                                        | build image ด้วย `docker/service.Dockerfile` (`SERVICE=<name>`) แบบไม่ push                                                                                                                                      | Dockerfile พัง / dependency ขาด       |
-| `compose-validate`                                                                      | `docker compose config` กันไฟล์ compose พิมพ์ผิด                                                                                                                                                                    | YAML/anchor ผิด                       |
+| Job                | ทำอะไร                                                                                                                                                                                                                                            | ล้มเมื่อ                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `quality`          | install ครั้งเดียว → `pnpm lint` → `pnpm build` → `pnpm typecheck` → สร้างทุก service DB จาก `docker/postgres/init.sql` (Postgres 17 service container ตัวเดียว) → วนรัน migration (ถ้ามี `drizzle/`) และ `test` **ของแต่ละ service กับ DB `_test` ของตัวเอง** | โค้ดไม่ตามมาตรฐาน / type ผิด / build พัง / test แดง |
+| `changes`          | ดูว่ามีไฟล์ที่กระทบ Docker เปลี่ยนไหม (`docker/**`, compose, `package.json`, lockfile, `packages/**`, `services/**/package.json`)                                                                                                                         | —                                               |
+| `docker-build`     | **รันเมื่อ `changes` บอกว่าเกี่ยว** — build image ของ `repair` เป็นตัวแทน (Dockerfile เป็นแบบกลาง `ARG SERVICE`) ไม่ push                                                                                                                                   | Dockerfile/workspace พัง                         |
+| `compose-validate` | **รันเมื่อเกี่ยวกับ Docker** — `docker compose config`                                                                                                                                                                                                  | YAML/anchor ผิด                                  |
 
-> ใช้ `fail-fast: false` เพื่อให้เห็นว่า service ไหนแดงบ้างพร้อมกัน  
+> **ทำไมเหลือไม่กี่ job:** เดิมมี 14 job (test ×6 + docker ×6) ซึ่งแต่ละตัวต้อง checkout/install ซ้ำและรอคิว runner ตอนนี้เหลือ 1 job หลัก + job เล็ก — ข้อแลกเปลี่ยนคือ test ของแต่ละ service รันต่อกันแทนขนานกัน (ยังเร็วพอตราบที่ test ชุดเล็ก) และ docker build ของ service อื่นๆ จะไปเจอปัญหาตอน CD บน `main` (ซึ่ง build ทั้ง 6 ตัวอยู่แล้ว) ถ้าอนาคต test ช้าเกิน ~5 นาที ค่อยแยกกลับเป็น matrix ได้
+> job ที่ถูกข้ามด้วย `if` ถือว่าผ่านสำหรับ required status checks
 > `vitest run --passWithNoTests` ทำให้ผ่านได้ตอนยังไม่มี test — **เมื่อ service ใดมี test จริงแล้ว ให้ลบ flag นี้ใน script ของ service นั้น** เพื่อไม่ให้ CI เขียวหลอกถ้า test หาย
 
 ## 5. Workflows อื่นๆ
@@ -72,7 +73,7 @@ docs(api): add approval saga sequence diagram
 ตั้งกฎกับ `main`:
 
 - Require a pull request before merging (1 approval, dismiss stale approvals, require review from Code Owners)
-- Require status checks: `quality`, `test-service (...)` ทั้ง 6 ตัว, `docker-build (...)` ทั้ง 6 ตัว, `compose-validate`, `PR title` (ชื่อ check ของ matrix ดูจากแท็บ Checks ของ PR แรกที่รัน แล้วเลือกให้ครบ)
+- Require status checks: `quality`, `docker-build`, `compose-validate`, `PR title` (เลือกได้หลังรันสำเร็จแล้ว)
 - Require branches to be up to date before merging
 - Require linear history · Block force pushes · Block deletions
 

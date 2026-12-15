@@ -13,9 +13,31 @@ permissions:
   contents: read
 
 jobs:
+  # One job = one checkout + one pnpm install + one build, shared by lint, typecheck and tests.
+  # (Six parallel jobs each repeated the install/build and mostly waited in the runner queue.)
   quality:
     name: quality
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Single throwaway Postgres; init.sql creates every service database and its _test twin.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mendwell
+          POSTGRES_PASSWORD: mendwell
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mendwell"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      JWT_SECRET: ci-only-session-secret
+      INTERNAL_JWT_SECRET: ci-only-internal-secret
+      VAT_RATE: "0.07"
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -28,79 +50,75 @@ jobs:
         run: pnpm lint
       - name: Build (contracts -> service-kit -> services -> web)
         run: pnpm build
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
       - name: Typecheck
         run: pnpm typecheck
+      - name: Create service databases
+        run: psql "postgres://mendwell:mendwell@localhost:5432/postgres" -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
+      - name: Test every service (each against its own database)
+        run: |
+          set -euo pipefail
+          for svc in gateway identity customer repair inventory media; do
+            echo "::group::test $svc"
+            export DATABASE_URL="postgres://mendwell:mendwell@localhost:5432/mendwell_${svc}_test"
+            export TEST_DATABASE_URL="$DATABASE_URL"
+            if [ -d "services/$svc/drizzle" ]; then
+              pnpm --filter "@mendwell/$svc" db:migrate
+            fi
+            pnpm --filter "@mendwell/$svc" test
+            echo "::endgroup::"
+          done
 
-  test-service:
-    name: test-service (${{ matrix.service }})
+  # Decide whether the Docker smoke build is needed at all.
+  changes:
+    name: changes
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        service: [gateway, identity, customer, repair, inventory, media]
-    # One throwaway Postgres per matrix job. Services never share a database, even in CI.
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: mendwell
-          POSTGRES_PASSWORD: mendwell
-          POSTGRES_DB: mendwell_${{ matrix.service }}_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U mendwell"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      DATABASE_URL: postgres://mendwell:mendwell@localhost:5432/mendwell_${{ matrix.service }}_test
-      TEST_DATABASE_URL: postgres://mendwell:mendwell@localhost:5432/mendwell_${{ matrix.service }}_test
-      JWT_SECRET: ci-only-session-secret
-      INTERNAL_JWT_SECRET: ci-only-internal-secret
-      VAT_RATE: "0.07"
+    timeout-minutes: 3
+    outputs:
+      docker: ${{ steps.filter.outputs.docker }}
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - id: filter
+        uses: dorny/paths-filter@v3
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Build contracts and service-kit
-        run: pnpm --filter @mendwell/contracts --filter @mendwell/service-kit build
-      - name: Apply migrations
-        if: ${{ hashFiles(format('services/{0}/drizzle/**', matrix.service)) != '' }}
-        run: pnpm --filter @mendwell/${{ matrix.service }} db:migrate
-      - name: Run tests
-        run: pnpm --filter @mendwell/${{ matrix.service }} test
+          filters: |
+            docker:
+              - 'docker/**'
+              - 'docker-compose.yml'
+              - '.dockerignore'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'packages/**'
+              - 'services/**/package.json'
 
+  # The Dockerfile is generic (ARG SERVICE), so one representative service catches Dockerfile
+  # and workspace problems. CD builds and publishes all six images from main.
   docker-build:
-    name: docker-build (${{ matrix.service }})
+    name: docker-build
+    needs: changes
+    if: ${{ needs.changes.outputs.docker == 'true' }}
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        service: [gateway, identity, customer, repair, inventory, media]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
-      - name: Build ${{ matrix.service }} image (no push)
+      - name: Build repair image (no push)
         uses: docker/build-push-action@v6
         with:
           context: .
           file: docker/service.Dockerfile
           build-args: |
-            SERVICE=${{ matrix.service }}
+            SERVICE=repair
           push: false
-          cache-from: type=gha,scope=${{ matrix.service }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+          cache-from: type=gha,scope=docker-smoke
+          cache-to: type=gha,mode=max,scope=docker-smoke
 
   compose-validate:
     name: compose-validate
+    needs: changes
+    if: ${{ needs.changes.outputs.docker == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
       - name: Validate docker-compose.yml

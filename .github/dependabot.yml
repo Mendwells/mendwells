@@ -16,12 +16,21 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directory: /docker
     schedule:
       interval: monthly
+    open-pull-requests-limit: 1
     commit-message:
       prefix: "chore(docker)"
+    ignore:
+      # Node is pinned to the active LTS line on purpose (see .nvmrc); bump it by hand.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

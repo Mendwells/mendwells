@@ -63,7 +63,7 @@ git push -u origin main
 
 **Rules → Rulesets → New branch ruleset** (ชื่อ `protect-main`, target `main`, Enforcement **Active**) — รายละเอียดกฎดู [08 §6](08-cicd-and-git-workflow.md)
 
-> Required status checks เลือกได้เฉพาะหลังจาก workflow รันสำเร็จอย่างน้อย 1 ครั้ง → เปิด PR ทดสอบแรกก่อน แล้วค่อยกลับมาเพิ่ม check `quality`, `test-service` (6), `docker-build` (6), `compose-validate`, `PR title`
+> Required status checks เลือกได้เฉพาะหลังจาก workflow รันสำเร็จอย่างน้อย 1 ครั้ง → เปิด PR ทดสอบแรกก่อน แล้วค่อยกลับมาเพิ่ม check `quality`, `docker-build`, `compose-validate`, `PR title`
 
 **Code security**: เปิด Dependabot alerts + Dependabot security updates · เปิด Secret scanning (ถ้ามี)
 
