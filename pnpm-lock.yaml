@@ -67,6 +67,9 @@ importers:
 
   packages/service-kit:
     dependencies:
+      '@hono/node-server':
+        specifier: ^1.14.0
+        version: 1.19.19(hono@4.13.27)
       '@hono/zod-openapi':
         specifier: ^1.0.0
         version: 1.6.4(hono@4.13.27)(zod@4.6.7)
@@ -98,6 +101,9 @@ importers:
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)(yaml@2.9.1)
 
   services/customer:
     dependencies:

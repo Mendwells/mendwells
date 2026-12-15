@@ -12,16 +12,16 @@
 
 เวลาเป็น **ค่าประมาณขนาดงานเท่านั้น** ไม่ได้มาจากการวัดและไม่ผูกพัน
 
-| ลำดับ | Issue | ต้องเสร็จก่อน   | ประมาณ  | ไฟล์ที่แตะ                                                                         |
-| ---- | ----- | ------------ | ------- | ------------------------------------------------------------------------------- |
-| 1    | S0-02 | —            | 4–6 ชม. | `packages/contracts/src/{enums,error-codes,index}.ts`, `schemas/internal.ts`    |
-| 2    | S0-03 | S0-02 (code) | 4–6 ชม. | `packages/service-kit/src/{app-factory,request-id,errors,env,db,index}.ts`      |
-| 3    | S0-04 | S0-03        | 4–6 ชม. | `packages/service-kit/src/{internal-auth,service-client,index}.ts`              |
-| 3    | S0-05 | S0-03        | 2–3 ชม. | `services/*/src/{env,app,index}.ts` และ `db/index.ts` ของ 5 service ที่มี database |
-| 4    | S0-06 | S0-04, S0-05 | 3–5 ชม. | `services/gateway/src/{app,env}.ts`, `routes/proxy.route.ts`                    |
-| 5    | S0-07 | S0-06        | 1 ชม.   | `apps/web/next.config.ts`                                                       |
-| 6    | S0-08 | S0-03        | 2–4 ชม. | `packages/service-kit/src/app-factory.ts`, `package.json`                       |
-| 6    | S0-09 | S0-06        | 1–2 ชม. | `services/gateway/src/app.ts` และไฟล์ route ใหม่ 1 ไฟล์                            |
+| ลำดับ | Issue | ต้องเสร็จก่อน   | ประมาณ  | ไฟล์ที่แตะ                                                                                            |
+| ---- | ----- | ------------ | ------- | -------------------------------------------------------------------------------------------------- |
+| 1    | S0-02 | —            | 4–6 ชม. | `packages/contracts/src/{enums,error-codes,index}.ts`, `schemas/internal.ts`                       |
+| 2    | S0-03 | S0-02 (code) | 4–6 ชม. | `packages/service-kit/src/{constants,app-factory,request-id,logger,errors,env,db,health,index}.ts` |
+| 3    | S0-04 | S0-03        | 4–6 ชม. | `packages/service-kit/src/{internal-auth,service-client,server,index}.ts`                          |
+| 3    | S0-05 | S0-03        | 2–3 ชม. | `services/*/src/{env,app,index}.ts` และ `db/index.ts` ของ 5 service ที่มี database                    |
+| 4    | S0-06 | S0-04, S0-05 | 3–5 ชม. | `services/gateway/src/{app,env}.ts`, `routes/proxy.route.ts`                                       |
+| 5    | S0-07 | S0-06        | 1 ชม.   | `apps/web/next.config.ts`                                                                          |
+| 6    | S0-08 | S0-03        | 2–4 ชม. | `packages/service-kit/src/app-factory.ts`, `package.json`                                          |
+| 6    | S0-09 | S0-06        | 1–2 ชม. | `services/gateway/src/app.ts` และไฟล์ route ใหม่ 1 ไฟล์                                               |
 
 - ตาม Issue นั้น S0-03 ไม่ต้องรอ S0-02 แต่ `errors.ts` ใช้ error code จาก contracts จึงควรเขียน `error-codes.ts` ก่อนเป็นอย่างแรก
 - S0-04 กับ S0-05 ทำสลับกันได้ ส่วน S0-08 และ S0-09 เป็น `priority:should` ตัดออกได้โดยไม่กระทบ M0
@@ -113,8 +113,11 @@ Response ของ `devices/:id` ต้องมีข้อมูลครบ�
 
 | ไฟล์              | หน้าที่                                                                 |
 | ---------------- | -------------------------------------------------------------------- |
-| `errors.ts`      | `AppError` และตัวแปลง error ทุกชนิดเป็น envelope                         |
+| `constants.ts`   | ชื่อ service, อายุ JWT, timeout และจำนวน retry                          |
+| `errors.ts`      | `AppError`, ตัวแปลง error ทุกชนิดเป็น envelope และ `validationHook`      |
 | `request-id.ts`  | middleware รับหรือสร้าง `X-Request-Id`                                  |
+| `logger.ts`      | access log แบบ JSON ที่ log route pattern ไม่ใช่ path จริง                |
+| `health.ts`      | schema และการตรวจของ `/health`                                       |
 | `env.ts`         | ตรวจ `process.env` ด้วย Zod ตอน boot                                  |
 | `db.ts`          | สร้าง pool ของ `pg` และ Drizzle instance                              |
 | `app-factory.ts` | ประกอบ `OpenAPIHono` กับ request-id, logger, error handler, `/health` |
@@ -126,13 +129,25 @@ Response ของ `devices/:id` ต้องมีข้อมูลครบ�
 
 ```ts
 class AppError extends Error {
-  code: ErrorCode;
-  status: number;
-  details?: unknown;
+  constructor(code: ErrorCode, message: string, options?: { details?: unknown; cause?: unknown });
+  // status comes from ERROR_HTTP_STATUS[code]
 }
 function parseEnv<T extends ZodType>(schema: T): output<T>;
-function createDb(url: string): { db: DrizzleDb; pool: Pool };
-function createApp(options: { service: string; checkDb?: () => Promise<void> }): OpenAPIHono;
+function createDb(
+  url: string,
+  options?: { schema?: S; max?: number },
+): {
+  db: NodePgDatabase<S>;
+  pool: Pool;
+  checkDb: () => Promise<void>;
+};
+function createApp(options: {
+  service: ServiceName;
+  checkDb?: () => Promise<void>;
+  internalJwtSecret?: string;
+  trustIncomingRequestId?: boolean;
+}): OpenAPIHono<AppEnv>; // more options: CreateAppOptions in app-factory.ts
+function createRouter(): OpenAPIHono<AppEnv>;
 ```
 
 | ฟังก์ชัน       | Input                                    | Output                           | กรณีผิดพลาด                                                                |
@@ -142,13 +157,13 @@ function createApp(options: { service: string; checkDb?: () => Promise<void> }):
 | `createDb`  | `DATABASE_URL`                           | Drizzle instance (และ pool†)     | ยังไม่ต่อ database ตอนสร้าง จึงรู้ผลจาก `/health`                               |
 | `createApp` | ชื่อ service† และฟังก์ชันตรวจ database† (ถ้ามี) | app ที่มี `GET /health` แล้ว         | error ที่ไม่รู้จัก → `500 INTERNAL_ERROR` ไม่มี stack trace ใน response          |
 
-รายละเอียดของ parameter ใน `createApp` และ `createDb` เป็นข้อเสนอ (†) เอกสารกำหนดแค่ชื่อฟังก์ชันและความสามารถ
+Signature ทั้งหมดล็อกแล้วใน [PLAN-004 §3.3](../plans/PLAN-004-service-kit-and-health.md) และวิธีใช้อยู่ที่ [02 §5.1](../02-architecture.md)
 
 ### ล็อกก่อนเขียน
 
-- `X-Request-Id`: ใช้ค่าที่ผู้เรียกส่งมา ถ้าไม่มีให้สร้างใหม่ แล้วใส่ทั้งใน log, response header และ `error.requestId`
+- `X-Request-Id`: service ภายในใช้ค่าที่ผู้เรียกส่งมา ถ้าไม่มีหรือรูปแบบไม่ถูกให้สร้างใหม่ ส่วน gateway สร้างใหม่เสมอ (N19) แล้วใส่ทั้งใน log, response header และ `error.requestId`
 - Error จาก Zod validation ของ route ต้องออกเป็น `VALIDATION_ERROR` ใน envelope เดียวกัน — `OpenAPIHono` มี `defaultHook` สำหรับจัดการจุดนี้
-- `/health` ตอบ `{status, db}` ([02 §9](../02-architecture.md)) และไม่ต้องใช้ JWT เพราะ S0-05 ตรวจด้วยการเรียกพอร์ตตรงๆ; ค่าที่เป็นไปได้และ HTTP status ตอน database ล่มดู N7
+- `/health` ตอบ `{status, service, db}` และ 503 เมื่อ database ล่ม ([02 §9](../02-architecture.md)) ไม่ต้องใช้ JWT เพราะ S0-05 ตรวจด้วยการเรียกพอร์ตตรงๆ
 - ห้าม log password, token และ PII ([02 §9](../02-architecture.md))
 
 ### Test ที่ควรเขียนคู่กัน
@@ -173,6 +188,7 @@ function createApp(options: { service: string; checkDb?: () => Promise<void> }):
 | ------------------- | --------------------------------------------------------------------------- |
 | `internal-auth.ts`  | เซ็นและตรวจ internal JWT, middleware `internalAuth()` และ `requireRole(...)` |
 | `service-client.ts` | ตัวห่อ `fetch` สำหรับเรียก service อื่น: timeout, retry, ส่งต่อ header, แปลง error  |
+| `server.ts`         | `startServer()`: เปิดพอร์ต และปิด server กับ pool เมื่อได้ `SIGINT`/`SIGTERM`      |
 
 ### Claims ของ internal JWT
 
@@ -181,8 +197,8 @@ HS256, secret `INTERNAL_JWT_SECRET`, อายุ **60 วินาที** ([02
 | Claim  | ผู้ใช้ที่ล็อกอิน (ออกโดย gateway)   | `/public/*` (ออกโดย gateway) | service → service       |
 | ------ | ---------------------------- | ---------------------------- | ----------------------- |
 | `iss`  | `gateway`                    | `gateway`                    | ชื่อ service เช่น `repair` |
-| `sub`  | user id                      | `public`                     | ไม่ได้ระบุ (N8)            |
-| `role` | `ADMIN`/`STAFF`/`TECHNICIAN` | ไม่ได้ระบุ (N8)                 | `SYSTEM`                |
+| `sub`  | user id                      | `public`                     | เท่ากับ `iss`             |
+| `role` | `ADMIN`/`STAFF`/`TECHNICIAN` | `PUBLIC`                     | `SYSTEM`                |
 | `rid`  | request id                   | request id                   | request id              |
 
 ### สัญญาของฟังก์ชัน
@@ -190,20 +206,21 @@ HS256, secret `INTERNAL_JWT_SECRET`, อายุ **60 วินาที** ([02
 ตัวอย่างประกอบ:
 
 ```ts
-function signInternalJwt(claims: InternalClaims, secret: string): Promise<string>; // †
+function signInternalJwt(claims: InternalClaims, secret: string): Promise<string>;
 function internalAuth(options: { secret: string; allowedIssuers?: string[] }): MiddlewareHandler;
-function requireRole(...roles: Role[]): MiddlewareHandler;
-function createServiceClient(options: ServiceClientOptions): ServiceClient; // †
+function requireIssuer(...issuers: string[]): MiddlewareHandler;
+function requireRole(...roles: InternalRole[]): MiddlewareHandler;
+function createServiceClient(options: ServiceClientOptions): ServiceClient;
 ```
 
-| ฟังก์ชัน                  | ทำอะไร                                                          | กรณีผิดพลาด                                                                                                             |
-| ---------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `signInternalJwt`†     | คืน token อายุ 60 วินาที                                            | —                                                                                                                     |
-| `internalAuth`         | ตรวจ `Authorization: Bearer` แล้วเก็บ claims ใน context           | ไม่มี/ผิด/หมดอายุ → `401 UNAUTHENTICATED`; `iss` ไม่อยู่ในรายการ → `403 FORBIDDEN`                                           |
-| `requireRole`          | ให้ผ่านเฉพาะ role ที่ระบุ                                            | `403 FORBIDDEN`                                                                                                       |
-| `createServiceClient`† | เรียก service ปลายทางและ parse response ด้วย schema จาก contracts | ต่อไม่ได้/timeout → `503 UPSTREAM_UNAVAILABLE` พร้อม `details.service`; 5xx หรือ response ผิด schema → `502 UPSTREAM_ERROR` |
+| ฟังก์ชัน                 | ทำอะไร                                                          | กรณีผิดพลาด                                                                                                             |
+| --------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `signInternalJwt`     | คืน token อายุ 60 วินาที                                            | —                                                                                                                     |
+| `internalAuth`        | ตรวจ `Authorization: Bearer` แล้วเก็บ claims ใน context           | ไม่มี/ผิด/หมดอายุ → `401 UNAUTHENTICATED`; `iss` ไม่อยู่ในรายการ → `403 FORBIDDEN`                                           |
+| `requireRole`         | ให้ผ่านเฉพาะ role ที่ระบุ                                            | `403 FORBIDDEN`                                                                                                       |
+| `createServiceClient` | เรียก service ปลายทางและ parse response ด้วย schema จาก contracts | ต่อไม่ได้/timeout → `503 UPSTREAM_UNAVAILABLE` พร้อม `details.service`; 5xx หรือ response ผิด schema → `502 UPSTREAM_ERROR` |
 
-Error ของปลายทางที่เป็น envelope ถูกต้อง เช่น `409 INSUFFICIENT_STOCK` ต้องแปลงเป็น `AppError` ที่ยังมี code เดิม ([04 §7](../04-api-design.md)) เพราะ saga ใน Sprint 4 แยกเส้นทางจาก code นี้
+Error 404/409 ของปลายทางที่เป็น envelope ถูกต้อง เช่น `409 INSUFFICIENT_STOCK` ต้องแปลงเป็น `AppError` ที่ยังมี code เดิม ส่วน 4xx อื่นเป็น `UPSTREAM_ERROR` ([04 §7](../04-api-design.md)) เพราะ saga ใน Sprint 4 แยกเส้นทางจาก code นี้
 
 ### ล็อกก่อนเขียน
 
@@ -235,7 +252,7 @@ Error ของปลายทางที่เป็น envelope ถูกต�
 | `env.ts`      | Zod schema ของ env ของ service นั้น แล้วเรียก `parseEnv`             |
 | `db/index.ts` | เรียก `createDb(DATABASE_URL)` — ไม่มีใน gateway                    |
 | `app.ts`      | เรียก `createApp()` แล้ว export `app` ห้ามเปิดพอร์ตที่นี่ เพื่อให้ test ใช้ได้ |
-| `index.ts`    | เปิด server ด้วย `@hono/node-server` ตาม `PORT` เท่านั้น              |
+| `index.ts`    | เรียก `startServer()` ตาม `PORT` เท่านั้น                            |
 
 ### Env ที่ต้องตรวจ (จาก `.env.example` ของแต่ละตัว)
 
@@ -256,7 +273,7 @@ Error ของปลายทางที่เป็น envelope ถูกต�
 
 ### Test ที่ควรเขียนคู่กัน
 
-`services/<name>/tests/integration/`: `GET /health` ผ่าน `app.request()` ตอบ 200 เมื่อ database ใช้ได้ เมื่อ service ใดมี test แล้วให้ลบ `--passWithNoTests` ใน script ของ service นั้น ([08 §4](../08-cicd-and-git-workflow.md))
+`services/<name>/tests/integration/`: `GET /health` ผ่าน `app.request()` ตอบ 200 เมื่อ database ใช้ได้ (ต้อง `pnpm db:up` ก่อน) ค่า env ของ test อยู่ใน `vitest.config.ts` ของแต่ละ service (N18)
 
 ### เสร็จเมื่อ
 
@@ -459,26 +476,26 @@ Error ของปลายทางที่เป็น envelope ถูกต�
 
 ## 12. กับดักที่น่าจะเจอ
 
-| กับดัก                                       | ที่มา                                                           | ทำอย่างไร                                                                                              |
-| ------------------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| service ใช้ `dist` ของ packages ไม่ใช่ `src`  | `exports` ใน `packages/*/package.json`                        | ใช้ `pnpm dev` ซึ่ง build packages ให้ก่อน หรือรัน `pnpm build:packages` เองก่อน typecheck                    |
-| แก้ packages แล้ว service รีสตาร์ตเอง          | `tsx watch --include "../../packages/*/dist/**"`              | เป็นพฤติกรรมที่ตั้งใจ เห็น `Rerunning...` ทุก service ไม่ใช่ error                                              |
-| export ใหม่ import ไม่ได้                     | `exports` มีแค่ `.`                                             | re-export ใน `src/index.ts` ของ package                                                               |
-| ไม่ต้องใส่ `.js` ท้าย relative import          | `moduleResolution: Bundler` ใน `tsconfig.base.json`           | เขียน path โดยไม่มีนามสกุล                                                                                |
-| import type แล้ว typecheck แดง              | `verbatimModuleSyntax: true`                                  | ใช้ `import type`                                                                                      |
-| ค่าจาก array/record เป็น `undefined` ได้      | `noUncheckedIndexedAccess: true`                              | ตรวจค่าก่อนใช้ เช่นตอนค้น route table                                                                      |
-| `pnpm dev` ล้มเพราะไม่มี `.env`               | `--env-file=.env` ใน script `dev`                             | รัน `pnpm setup:env`                                                                                   |
-| internal JWT ตรวจไม่ผ่านข้าม service ทั้งที่โค้ดถูก | `scripts/setup-env.mjs` สุ่ม secret ใหม่ทุกครั้ง และข้ามไฟล์ที่มีอยู่แล้ว   | ถ้าลบ `.env` แค่บางตัวแล้วรันใหม่ secret จะไม่ตรงกัน ให้ลบ `.env` ของทุก service แล้วรัน `pnpm setup:env` ใหม่ทั้งชุด |
-| แก้ `docker/postgres/init.sql` แล้วไม่มีผล     | `docker-compose.yml`: รันเฉพาะตอนสร้าง volume ครั้งแรก            | สร้าง database ที่ขาดเอง หรือสร้าง volume ใหม่ (**ข้อมูล dev หายทั้งหมด**)                                      |
-| พอร์ต 5432 ชนกับ PostgreSQL ในเครื่อง          | `docker-compose.yml`                                          | ปิดตัวเดิมตาม [11 §7](../11-onboarding.md)                                                               |
-| test ของ `service-kit` ไม่ถูกรันใน CI         | `ci.yml` รันเฉพาะ package ที่มี script `test` ตอนนี้มีแค่ `contracts` | เพิ่ม vitest และ script `test` ตอนทำ S0-03 (N6)                                                         |
-| CI เขียวทั้งที่ test หาย                        | `--passWithNoTests`                                           | ลบ flag เมื่อ service มี test แล้ว                                                                        |
+| กับดัก                                       | ที่มา                                                         | ทำอย่างไร                                                                                              |
+| ------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| service ใช้ `dist` ของ packages ไม่ใช่ `src`  | `exports` ใน `packages/*/package.json`                      | ใช้ `pnpm dev` ซึ่ง build packages ให้ก่อน หรือรัน `pnpm build:packages` เองก่อน typecheck                    |
+| แก้ packages แล้ว service รีสตาร์ตเอง          | `tsx watch --include "../../packages/*/dist/**"`            | เป็นพฤติกรรมที่ตั้งใจ เห็น `Rerunning...` ทุก service ไม่ใช่ error                                              |
+| export ใหม่ import ไม่ได้                     | `exports` มีแค่ `.`                                           | re-export ใน `src/index.ts` ของ package                                                               |
+| ไม่ต้องใส่ `.js` ท้าย relative import          | `moduleResolution: Bundler` ใน `tsconfig.base.json`         | เขียน path โดยไม่มีนามสกุล                                                                                |
+| import type แล้ว typecheck แดง              | `verbatimModuleSyntax: true`                                | ใช้ `import type`                                                                                      |
+| ค่าจาก array/record เป็น `undefined` ได้      | `noUncheckedIndexedAccess: true`                            | ตรวจค่าก่อนใช้ เช่นตอนค้น route table                                                                      |
+| `pnpm dev` ล้มเพราะไม่มี `.env`               | `--env-file=.env` ใน script `dev`                           | รัน `pnpm setup:env`                                                                                   |
+| internal JWT ตรวจไม่ผ่านข้าม service ทั้งที่โค้ดถูก | `scripts/setup-env.mjs` สุ่ม secret ใหม่ทุกครั้ง และข้ามไฟล์ที่มีอยู่แล้ว | ถ้าลบ `.env` แค่บางตัวแล้วรันใหม่ secret จะไม่ตรงกัน ให้ลบ `.env` ของทุก service แล้วรัน `pnpm setup:env` ใหม่ทั้งชุด |
+| แก้ `docker/postgres/init.sql` แล้วไม่มีผล     | `docker-compose.yml`: รันเฉพาะตอนสร้าง volume ครั้งแรก          | สร้าง database ที่ขาดเอง หรือสร้าง volume ใหม่ (**ข้อมูล dev หายทั้งหมด**)                                      |
+| พอร์ต 5432 ชนกับ PostgreSQL ในเครื่อง          | `docker-compose.yml`                                        | ปิดตัวเดิมตาม [11 §7](../11-onboarding.md)                                                               |
+| test ของ service ใช้ `service-kit` รุ่นเก่า    | `exports` ชี้ไป `dist`                                        | รัน `pnpm build:packages` ก่อน `pnpm test`                                                              |
+| CI เขียวทั้งที่ test หาย                        | `--passWithNoTests`                                         | ลบ flag ออกจากทุก service แล้ว อย่าใส่กลับ                                                                 |
 
 ## 13. ข้อสังเกตและสิ่งที่เอกสารยังไม่ชัด
 
 คู่มือนี้ไม่ได้ตัดสินใจแทน คอลัมน์ข้อเสนอเป็นจุดเริ่มให้ KumPong เลือก
 
-**N1–N5, N14 และ N15 ตัดสินใจแล้ว** ตามคอลัมน์ข้อเสนอ ([PLAN-003](../plans/PLAN-003-s0-02-internal-contracts.md)) ผลอยู่ใน [04 §4](../04-api-design.md) ส่วน N6 เสร็จเฉพาะ `contracts` และ N12 เสร็จเฉพาะ `error-codes.ts`
+**N1–N5, N14 และ N15 ตัดสินใจแล้ว** ตามคอลัมน์ข้อเสนอ ([PLAN-003](../plans/PLAN-003-s0-02-internal-contracts.md)) ผลอยู่ใน [04 §4](../04-api-design.md) ส่วน **N6, N8 และ N16–N27 ตัดสินใจแล้ว**ใน [PLAN-004 §2.1](../plans/PLAN-004-service-kit-and-health.md) ซึ่งมีเหตุผลเต็ม; N7 เหลือเฉพาะ `/health/all` (S0-06) และ N12 เหลือเฉพาะ `ticket-transitions.ts`
 
 | #      | เรื่อง                                 | หลักฐาน                                                                                                                                                                                                      | ข้อเสนอ                                                                                                                                       | ต้องตอบก่อน    |
 | ------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
@@ -487,9 +504,9 @@ Error ของปลายทางที่เป็น envelope ถูกต�
 | ✅ N3  | body และ response ของ `stock/check`  | 04 §4 ไม่ได้ระบุ                                                                                                                                                                                               | body เป็น `items[]` แบบเดียวกับ deductions และตอบ 200 เสมอพร้อมรายการที่ไม่พอ เพราะเป็นแค่การเตือน                                                     | S0-02        |
 | ✅ N4  | ชื่อ field ของจำนวนไม่ตรงกัน             | `docs/03` §6 ใช้ `[{partId, qty}]` ส่วน `docs/04` §3 ใช้ `{partId, quantity}` และ 04 §4 ไม่ได้ระบุ field ใน `items[]`                                                                                             | ใช้ `quantity` ทุกที่ให้ตรงกับคอลัมน์ `quotation_items.quantity` แล้วแก้ 03 §6                                                                         | S0-02        |
 | ✅ N5  | `release` ด้วย key ที่ไม่มีอยู่             | 04 §4 ไม่ได้ระบุ                                                                                                                                                                                               | `404 NOT_FOUND`; เรียกซ้ำหลังคืนแล้วได้ `RELEASED` เดิม                                                                                             | S0-02        |
-| N6     | test ของ `packages/*` อยู่ที่ไหน         | `docs/07` §1 วาง test ไว้ใน `services/<name>/tests/`; `packages/*` ไม่มี script `test` และไม่มี vitest; CI วนเฉพาะ service                                                                                       | เพิ่ม vitest และ script `test` ใน `service-kit` และ `contracts` พร้อมขั้นใน `ci.yml` (ควรเป็นแผนแยก)                                               | S0-03        |
-| N7     | รูปร่างของ `/health` และ `/health/all` | `docs/02` §9 มีแค่ `{status, db}`; gateway ไม่มี database (ADR-0010); ไม่ได้บอกค่าที่เป็นไปได้, HTTP status ตอนล่ม และ response ของ `/health/all`                                                                       | gateway ไม่ส่ง `db`; `/health` ตอบ 503 เมื่อ `db` ล่ม; `/health/all` แยกสถานะรายชื่อ service และตอบ 503 เมื่อมีตัวล่ม                                    | S0-03, S0-06 |
-| N8     | claims ที่ไม่ได้ระบุ                      | `docs/02` §6: service → service ไม่ได้บอก `sub`; `/public/*` ไม่ได้บอก `role`                                                                                                                                   | `sub` เป็นชื่อ service เดียวกับ `iss`; public ใช้ role แยกที่ `requireRole` ไม่อนุญาตให้ route ของพนักงาน                                                | S0-04        |
+| ✅ N6  | test ของ `packages/*` อยู่ที่ไหน         | `docs/07` §1 วาง test ไว้ใน `services/<name>/tests/`; `packages/*` ไม่มี script `test` และไม่มี vitest; CI วนเฉพาะ service                                                                                       | `packages/<name>/tests/` มี vitest และ script `test` ครบทั้งสอง package; CI รันในขั้น "Test shared packages"                                       | S0-03        |
+| ✅ N7  | รูปร่างของ `/health` และ `/health/all` | `docs/02` §9 มีแค่ `{status, db}`; gateway ไม่มี database (ADR-0010); ไม่ได้บอกค่าที่เป็นไปได้, HTTP status ตอนล่ม และ response ของ `/health/all`                                                                       | `/health` ตาม [02 §9](../02-architecture.md); **ยังเหลือ `/health/all`**: แยกสถานะรายชื่อ service และตอบ 503 เมื่อมีตัวล่ม                            | S0-03, S0-06 |
+| ✅ N8  | claims ที่ไม่ได้ระบุ                      | `docs/02` §6: service → service ไม่ได้บอก `sub`; `/public/*` ไม่ได้บอก `role`                                                                                                                                   | `sub` เป็นชื่อ service เดียวกับ `iss`; public ใช้ role `PUBLIC` ที่ `requireRole` ไม่ให้ผ่านเว้นแต่ route ระบุเอง                                          | S0-04        |
 | N9     | `/attachments/:id` ไม่มีใน route table | `docs/04` §3 (media) มี `PATCH /attachments/:id` แต่ §2 มีแค่ `/tickets/:id/attachments`                                                                                                                        | เพิ่ม `/attachments/*` → media ใน 04 §2                                                                                                        | S0-06        |
 | N10    | ตัวตนของ request ก่อนมี session         | S0-06 ส่งต่อ request ได้ก่อน S1-04 ซึ่งเป็นตัวตรวจ session แต่ service ต้องได้ internal JWT เสมอ (`docs/02` §6)                                                                                                        | ให้ gateway ตรวจ cookie ของ S0-09 ตั้งแต่ตอนนี้ ไม่มี cookie ตอบ 401; ห้ามออก token ที่มีสิทธิ์ให้ request ที่ไม่ล็อกอิน                                          | S0-06, S0-09 |
 | N11    | login ปลอมอยู่ใน Sprint 0 หรือไม่        | `docs/05-team-and-ownership.md:54` บอกว่ามี แต่ 05 §5 และ 06 §1 ไม่ได้ลงไว้                                                                                                                                       | คง S0-09 เป็น should แล้วเพิ่มบรรทัดใน 05 §5                                                                                                      | S0-09        |
@@ -497,3 +514,15 @@ Error ของปลายทางที่เป็น envelope ถูกต�
 | N13    | web ไม่ได้เปิด TypeScript strict        | `apps/web/tsconfig.json:7` เป็น `"strict": false` แต่ `docs/01-requirements.md:107` และ badge ใน README บอกว่า strict                                                                                          | เปิด strict ตอนที่ web ยังเกือบว่าง                                                                                                                | ก่อน Sprint 1 |
 | ✅ N14 | mask อะไรในหน้าลูกค้า                   | `docs/04` §3 เขียน "mask PII" แต่ `docs/01` กำหนดรูปแบบไว้แค่เบอร์โทร                                                                                                                                             | เบอร์เป็น `081-xxx-5678` และทะเบียน/Serial เฉพาะ 4 ตัวท้าย ใน `/internal/public/tickets/:token`; mask ที่ repair; `devices/:id` และ `search` ส่งค่าดิบ | S0-02        |
 | ✅ N15 | deductions ด้วย key ที่ release แล้ว     | 04 §4 ไม่ได้ระบุ                                                                                                                                                                                               | `200 {status: "RELEASED"}` ไม่ตัดซ้ำ ไม่เพิ่ม error code; **repair อนุมัติเฉพาะเมื่อได้ `DEDUCTED`**                                                     | S0-02        |
+| ✅ N16 | `AppError` รับ status ไหม             | status ขัดกับ code ได้                                                                                                                                                                                         | ไม่รับ ใช้ `ERROR_HTTP_STATUS[code]` เสมอ                                                                                                       | S0-03        |
+| ✅ N17 | `NODE_ENV` มีค่าเริ่มต้นไหม               | login ปลอมเปิดเมื่อไม่ใช่ production                                                                                                                                                                             | ไม่มี ต้องกำหนดเสมอ                                                                                                                             | S0-03        |
+| ✅ N18 | env ของ test                         | `env.ts` ตรวจค่าตอน import                                                                                                                                                                                   | ค่าปลอมใน `vitest.config.ts`; database ใช้ `TEST_DATABASE_URL` หรือ `mendwell_<service>_test` เท่านั้น                                             | S0-05        |
+| ✅ N19 | ใช้ `X-Request-Id` จากภายนอกไหม       | ค่าจากภายนอกถูกเขียนลง log                                                                                                                                                                                     | gateway สร้างใหม่เสมอ; service ภายในตรวจรูปแบบก่อนใช้                                                                                             | S0-03        |
+| ✅ N20 | logger                               | `hono/logger` พิมพ์ path ที่มี `public_token`                                                                                                                                                                    | access log ของเราเอง log route pattern                                                                                                       | S0-03        |
+| ✅ N21 | router ที่แยกไฟล์                       | validation error ต้องเป็น envelope เดียวกัน                                                                                                                                                                     | สร้างด้วย `createRouter()` เสมอ                                                                                                                | S0-03        |
+| ✅ N22 | เปิดตรวจ internal JWT เมื่อไร           | route ที่ลืมติดจะเปิดโล่ง                                                                                                                                                                                         | ทุก path ยกเว้น `/health`                                                                                                                      | S0-04        |
+| ✅ N23 | กติกาตรวจ JWT                         | `hono/jwt` ยอมรับ token ที่ไม่มี `exp`                                                                                                                                                                           | HS256 เท่านั้น ต้องมี `exp` ไม่ตรวจ `iat` กับนาฬิกา                                                                                                  | S0-04        |
+| ✅ N24 | แปลง error ปลายทาง                   | 403 ของระบบดูเหมือนผู้ใช้ไม่มีสิทธิ์                                                                                                                                                                                  | ส่งต่อเฉพาะ 404/409 ที่เป็น domain code; 4xx อื่นเป็น 502 ([04 §7](../04-api-design.md))                                                             | S0-04        |
+| ✅ N25 | เปิดและปิดพอร์ต                         | `index.ts` ควรเหมือนกันทุก service                                                                                                                                                                             | `startServer()` ใน service-kit                                                                                                               | S0-05        |
+| ✅ N26 | role ของผู้ใช้อยู่ที่ไหน                    | [03 §2](../03-database.md)                                                                                                                                                                                  | `UserRoleSchema` ใน contracts; `SYSTEM`/`PUBLIC` เพิ่มใน service-kit                                                                           | S0-04        |
+| ✅ N27 | pool เมื่อ database ล่ม                 | `pg` ทำให้ process ตายถ้าไม่มีคนรับ error                                                                                                                                                                        | `createDb` รับ error ให้ และ timeout 2 วินาที                                                                                                    | S0-03        |

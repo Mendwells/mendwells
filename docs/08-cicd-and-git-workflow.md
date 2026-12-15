@@ -42,7 +42,7 @@ docs(api): add approval saga sequence diagram
 
 > **ทำไมเหลือไม่กี่ job:** เดิมมี 14 job (test ×6 + docker ×6) ซึ่งแต่ละตัวต้อง checkout/install ซ้ำและรอคิว runner ตอนนี้เหลือ 1 job หลัก + job เล็ก — ข้อแลกเปลี่ยนคือ test ของแต่ละ service รันต่อกันแทนขนานกัน (ยังเร็วพอตราบที่ test ชุดเล็ก) และ docker build ของ service อื่นๆ จะไปเจอปัญหาตอน CD บน `main` (ซึ่ง build ทั้ง 6 ตัวอยู่แล้ว) ถ้าอนาคต test ช้าเกิน ~5 นาที ค่อยแยกกลับเป็น matrix ได้
 > job ที่ถูกข้ามด้วย `if` ถือว่าผ่านสำหรับ required status checks
-> `vitest run --passWithNoTests` ทำให้ผ่านได้ตอนยังไม่มี test — **เมื่อ service ใดมี test จริงแล้ว ให้ลบ flag นี้ใน script ของ service นั้น** เพื่อไม่ให้ CI เขียวหลอกถ้า test หาย
+> ทุก service มี health test แล้ว script `test` จึงเป็น `vitest run` ไม่มี `--passWithNoTests` — **ห้ามใส่ flag นี้กลับ** เพื่อไม่ให้ CI เขียวหลอกถ้า test หาย
 
 ## 5. Workflows อื่นๆ
 
