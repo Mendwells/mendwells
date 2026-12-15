@@ -58,7 +58,7 @@ docs(api): add approval saga sequence diagram
 2. Login GHCR ด้วย `GITHUB_TOKEN` (ไม่ต้องสร้าง secret เอง)
 3. Matrix ต่อ service: tag `sha-<commit>` และ `latest` → `ghcr.io/mendwells/mendwells/<service>`
 4. **Deploy job ปิดอยู่เป็นค่าเริ่มต้น** — จะรันเมื่อมี Repository variable `DEPLOY_ENABLED=true` และมี secret hook ต่อ service (`DEPLOY_HOOK_GATEWAY`, `DEPLOY_HOOK_IDENTITY`, …) ผูกกับ Environment `production`; service ที่ไม่มี hook จะถูกข้าม
-5. **Web** ไม่ผ่าน Actions — เชื่อม repo กับ Vercel โดยตรง (preview ทุก PR, production จาก `main`) แล้วตั้ง `API_URL` ชี้ไปที่ gateway
+5. **Web** ไม่ผ่าน Actions — เชื่อม repo กับ Vercel โดยตรง (preview ทุก PR, production จาก `main`) แล้วตั้ง `API_URL` ชี้ไปที่ gateway **ก่อน build** (Next เก็บค่าไว้ตอน build ถ้าเปลี่ยนต้อง redeploy)
 
 > **ค่าใช้จ่าย:** deploy ครบ 6 service + Postgres บน PaaS ฟรีมักไม่พอ — ทางที่ไม่เสียเงิน คือ demo ในเครื่องด้วย `docker compose --profile full up` (ดู [02 §10](02-architecture.md))
 

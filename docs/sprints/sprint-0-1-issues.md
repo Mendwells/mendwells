@@ -294,7 +294,7 @@ PR แบบ contract-first ของ identity ตาม [04 §3](../04-api-desi
 - [ ] ไม่มี cookie หรือ cookie หมดอายุ → 401 ยกเว้น `/auth/login`, `/public/*` และ `/health*`
 - [ ] service ปลายทางได้ internal JWT ที่มี `sub` และ `role` ของผู้ใช้จริง
 - [ ] internal JWT ที่ client ส่งมาเองไม่ถูกส่งต่อ
-- [ ] ลบ login ชั่วคราวของ S0-09
+- [ ] ลบ login ชั่วคราวของ S0-09: `dev-auth.route.ts` กับ test ของมัน และตัวอย่างใน [11 §4](../11-onboarding.md) แล้วย้ายการตรวจ cookie ไป `session.middleware.ts` (เปลี่ยนแค่ `app.ts` ไม่ต้องแตะ route table)
 
 ### S1-05 · `feat(repair): define database schema`
 

@@ -5,7 +5,7 @@
 
 ## 1. Authentication & Authorization
 
-- `POST /auth/login` (identity ผ่าน gateway) ตั้ง cookie `mw_session` (httpOnly, Secure ใน production, SameSite=Lax) ค่าเป็น JWT มี `sub` และ `role`
+- `POST /auth/login` (identity ผ่าน gateway) ตั้ง cookie `mw_session` (httpOnly, Secure ใน production, SameSite=Lax) ค่าเป็น JWT มี `sub`, `role` และ `exp` อายุ **8 ชั่วโมง** เท่ากับ `Max-Age` ของ cookie
 - **gateway** ตรวจ cookie ทุก request ที่ไม่ใช่ public แล้วออก internal JWT (อายุ 60 วินาที) ส่งต่อให้ service ([02 §6](02-architecture.md))
 - แต่ละ service ตรวจ role ของ route ตัวเองด้วย `requireRole(...)` — ไม่เชื่อว่า gateway กรองให้แล้ว (defense in depth)
 - Route `/public/*` **ไม่ใช้ cookie** — ใช้ `public_token` ใน path เท่านั้น
@@ -23,18 +23,18 @@
 
 ## 2. Gateway Route Table
 
-| Path (ภายนอก)                                                    | ไปที่                           | หมายเหตุ                                                     |
-| ---------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------- |
-| `/auth/*`, `/users/*`                                            | identity                      | `/auth/login` ไม่ต้องมี session                                |
-| `/customers/*`, `/devices/*`                                     | customer                      |                                                             |
-| `/tickets/*` (ยกเว้น `/tickets/:id/attachments`), `/quotations/*` | repair                        |                                                             |
-| `/tickets/:id/attachments`                                       | media                         | gateway ตรวจสิทธิ์ ticket ก่อน (ถามรายละเอียด ticket จาก repair) |
-| `/parts/*`                                                       | inventory                     |                                                             |
-| `/public/tickets/:token`                                         | **gateway เอง (composition)** | repair + media (รูปที่เปิดให้ลูกค้าดู)                              |
-| `/public/tickets/:token/quotation[/approve\|/reject]`            | repair                        | ไม่มี session; rate limit                                     |
-| `/history?q=`                                                    | **gateway เอง (composition)** | customer (ค้น) → repair (ticket ตาม device_id)               |
-| `/health`, `/health/all`                                         | gateway                       | `/health/all` รวมสถานะทุก service                            |
-| `/internal/*`                                                    | ❌ **ไม่ route**               | เฉพาะ service ↔ service                                     |
+| Path (ภายนอก)                                                    | ไปที่                           | หมายเหตุ                                                                                                               |
+| ---------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `/auth/*`, `/users/*`                                            | identity                      | `/auth/login` ไม่ต้องมี session                                                                                          |
+| `/customers/*`, `/devices/*`                                     | customer                      |                                                                                                                       |
+| `/tickets/*` (ยกเว้น `/tickets/:id/attachments`), `/quotations/*` | repair                        |                                                                                                                       |
+| `/tickets/:id/attachments`, `/attachments/*`                     | media                         | gateway ตรวจสิทธิ์ ticket ก่อน (ถามรายละเอียด ticket จาก repair) · **ชั่วคราว:** ยังไม่มีการถาม จึงตอบ `403` ให้ TECHNICIAN ทุกกรณี |
+| `/parts/*`                                                       | inventory                     |                                                                                                                       |
+| `/public/tickets/:token`                                         | **gateway เอง (composition)** | repair + media (รูปที่เปิดให้ลูกค้าดู)                                                                                        |
+| `/public/tickets/:token/quotation[/approve\|/reject]`            | repair                        | ไม่มี session; rate limit                                                                                               |
+| `/history?q=`                                                    | **gateway เอง (composition)** | customer (ค้น) → repair (ticket ตาม device_id)                                                                         |
+| `/health`, `/health/all`                                         | gateway                       | `/health/all` รวมสถานะทุก service                                                                                      |
+| `/internal/*`                                                    | ❌ **ไม่ route**               | เฉพาะ service ↔ service                                                                                               |
 
 ## 3. Endpoints ต่อ Service (ภายนอก ผ่าน gateway)
 
@@ -297,6 +297,15 @@ stateDiagram-v2
 
 400/401/403 จากปลายทางไม่ถูกส่งต่อ เพราะเป็นความผิดระหว่าง service (เช่น secret ไม่ตรง) ไม่ใช่ความผิดของผู้ใช้
 
+**Error ที่ gateway ส่งให้ web** — gateway ไม่ได้ใช้ `service-client` แต่ส่ง status และ body ของ service ต่อตามเดิม ยกเว้นสองกรณี
+
+| เหตุการณ์                           | web ได้                                                                                                           |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| service ตอบ 401 ให้ path ที่ต้องล็อกอิน | `502 UPSTREAM_ERROR` `{service, upstreamStatus: 401}` เพราะ session ถูกต้องแล้ว แปลว่า `INTERNAL_JWT_SECRET` ไม่ตรงกัน |
+| ต่อไม่ได้/timeout                    | `503 UPSTREAM_UNAVAILABLE` `{service, reason: "network"\|"timeout"}`                                             |
+
+ดังนั้น `401` ที่ web ได้รับแปลว่าต้อง login ใหม่ หรือ login ผิดเสมอ
+
 ## 8. ข้อตกลงอื่นๆ
 
 - Pagination: `?page=1&pageSize=20` → `{ data: [], page, pageSize, total }`
@@ -304,6 +313,7 @@ stateDiagram-v2
 - วันเวลาเป็น ISO-8601 UTC
 - Rate limit (MVP, ที่ gateway): `/auth/login` 10 ครั้ง/นาที/IP, `/public/*` 60 ครั้ง/นาที/IP
 - Timeout ข้าม service 3 วินาที (ปรับได้ต่อ endpoint), retry สูงสุด 2 ครั้งเฉพาะ GET และ endpoint ที่ idempotent ด้วย key
+- Timeout ที่ gateway ส่งต่อ: repair 10 วินาที (เผื่อ repair เรียก service อื่นพร้อม retry), media 25 วินาที (อัปโหลดรูป และต้องตอบก่อน Next ตัดที่ 30 วินาที), ตัวอื่น 3 วินาที; gateway **ไม่ retry**
 
 ## 9. Open Questions
 

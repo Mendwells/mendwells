@@ -2,7 +2,7 @@
 
 id: PLAN-005
 title: S0-06/07/09 gateway route table, /health/all, Next rewrite และ login ชั่วคราวสำหรับ dev
-status: draft # draft → approved (คนเปลี่ยน) → done (Executor เปลี่ยนหลังเสร็จ)
+status: done # draft → approved (คนเปลี่ยน) → done (Executor เปลี่ยนหลังเสร็จ)
 planner: claude-sonnet-5-5 # ปรับให้ตรงกับ PLAN-004 ที่ทำเสร็จแล้วโดย claude-opus-5-5
 executor: claude-opus-5-5
 owner: KumPong
@@ -144,14 +144,14 @@ export const app = createGatewayApp({ env });
 
 อ่านก่อน: [02 §5.1, §6, §8](../02-architecture.md), [04 §1–§2, §7–§8](../04-api-design.md), [guide §7–§12](../sprints/sprint-0-guide.md), `packages/service-kit/src`
 
-- [ ] 1. `routes/proxy.route.ts`: route table เป็น data (ข้อ 3.1) และตัวส่งต่อ (ข้อ 3.2, 3.6)
-- [ ] 2. `routes/health-all.route.ts` (ข้อ 3.3)
-- [ ] 3. `routes/dev-auth.route.ts` (ข้อ 3.4)
-- [ ] 4. `app.ts` (ข้อ 3.5) โดย `tests/integration/health.test.ts` เดิมยังผ่าน
-- [ ] 5. test ตามข้อ 4.1
-- [ ] 6. `apps/web/next.config.ts`: `rewrites()` ส่ง `/api/:path*` ไป `${API_URL}/api/:path*` (N35) คง `agentRules` และ `experimental.agentUpgrade` ไว้
-- [ ] 7. แก้ docs ตามข้อ 5
-- [ ] 8. ตรวจตามข้อ 6 แล้วเขียนรายงาน
+- [x] 1. `routes/proxy.route.ts`: route table เป็น data (ข้อ 3.1) และตัวส่งต่อ (ข้อ 3.2, 3.6)
+- [x] 2. `routes/health-all.route.ts` (ข้อ 3.3)
+- [x] 3. `routes/dev-auth.route.ts` (ข้อ 3.4)
+- [x] 4. `app.ts` (ข้อ 3.5) โดย `tests/integration/health.test.ts` เดิมยังผ่าน
+- [x] 5. test ตามข้อ 4.1
+- [x] 6. `apps/web/next.config.ts`: `rewrites()` ส่ง `/api/:path*` ไป `${API_URL}/api/:path*` (N35) คง `agentRules` และ `experimental.agentUpgrade` ไว้
+- [x] 7. แก้ docs ตามข้อ 5
+- [x] 8. ตรวจตามข้อ 6 แล้วเขียนรายงาน
 
 ### 4.1 Test ที่ต้องเขียน
 
@@ -198,18 +198,18 @@ export const app = createGatewayApp({ env });
 
 ## 6. เกณฑ์ผ่าน (Acceptance)
 
-- [ ] `pnpm lint`, `pnpm build`, `pnpm typecheck`, `pnpm test` ผ่านทั้งหมด
-- [ ] test ในข้อ 4.1 ครบ
-- [ ] `git status` มีแต่ไฟล์ในข้อ 5 กับไฟล์แผนนี้ และไม่มี secret จริงในโค้ดหรือ test
+- [x] `pnpm lint`, `pnpm build`, `pnpm typecheck`, `pnpm test` ผ่านทั้งหมด
+- [x] test ในข้อ 4.1 ครบ
+- [x] `git status` มีแต่ไฟล์ในข้อ 5 กับไฟล์แผนนี้ และไม่มี secret จริงในโค้ดหรือ test
 
 **ตรวจรับ M0 บนเครื่อง** (ใช้ `.env` ที่มีอยู่ ถ้าไม่มีให้รายงาน **ห้ามรัน `pnpm setup:env`**) เปิด `pnpm db:up` และ `pnpm dev` ถ้าพอร์ตถูกใช้โดย `pnpm dev` ของ KumPong อยู่แล้วให้ใช้ตัวนั้น
 
-- [ ] `curl.exe -i http://localhost:3001/api/v1/health/all` ได้ 200 ครบ 5 service
-- [ ] `curl.exe -i http://localhost:3000/api/v1/health/all` ได้ผลเหมือนพอร์ต 3001
-- [ ] `curl.exe -i http://localhost:3001/api/v1/internal/parts` ได้ 404
-- [ ] `docker compose stop postgres` แล้ว `/health/all` ได้ 503 ทุกตัวเป็น `error` พร้อม `db: "down"`; เปิดกลับแล้วได้ 200 เอง
-- [ ] service หนึ่งตัวล่ม: เปิด gateway อีกตัวที่พอร์ตอื่น โดยตั้ง `PORT` และชี้ `INVENTORY_SERVICE_URL` ไปพอร์ตที่ไม่มีใครฟัง ได้ 503 ที่ระบุ inventory **ห้ามปิด process ที่ไม่ได้เปิดเอง**
-- [ ] login ผ่านพอร์ต 3000 ในเบราว์เซอร์แล้วมี cookie `mw_session` ของ `localhost` และ `/api/v1/auth/me` ตอบผู้ใช้ตัวอย่าง
+- [x] `curl.exe -i http://localhost:3001/api/v1/health/all` ได้ 200 ครบ 5 service
+- [x] `curl.exe -i http://localhost:3000/api/v1/health/all` ได้ผลเหมือนพอร์ต 3001
+- [x] `curl.exe -i http://localhost:3001/api/v1/internal/parts` ได้ 404
+- [x] `docker compose stop postgres` แล้ว `/health/all` ได้ 503 ทุกตัวเป็น `error` พร้อม `db: "down"`; เปิดกลับแล้วได้ 200 เอง
+- [x] service หนึ่งตัวล่ม: เปิด gateway อีกตัวที่พอร์ตอื่น โดยตั้ง `PORT` และชี้ `INVENTORY_SERVICE_URL` ไปพอร์ตที่ไม่มีใครฟัง ได้ 503 ที่ระบุ inventory **ห้ามปิด process ที่ไม่ได้เปิดเอง**
+- [x] login ผ่านพอร์ต 3000 ในเบราว์เซอร์แล้วมี cookie `mw_session` ของ `localhost` และ `/api/v1/auth/me` ตอบผู้ใช้ตัวอย่าง
 
 ข้อไหนตรวจไม่ได้ให้รายงานตรงๆ ห้ามเขียนว่าผ่าน
 
@@ -244,4 +244,23 @@ export const app = createGatewayApp({ env });
 
 ## รายงานผล
 
-<Executor เขียนหลังทำเสร็จ>
+**2026-12-15 · claude-opus-5-5** — ทำครบทุกข้อบน branch `feat/gateway-proxy` ยังไม่ได้ commit (KumPong สั่งให้เริ่มในแชต ถือเป็นการอนุมัติ N28–N31)
+
+**ผลตรวจ**
+
+- `pnpm install --frozen-lockfile`, `lint`, `build`, `typecheck` ผ่าน; `pnpm test` ผ่าน 243 test (gateway 75)
+- `/health/all` ได้ 200 ครบ 5 service ทั้งพอร์ต 3001 และ 3000; `/internal/parts` ได้ 404 ทั้งสองพอร์ต
+- ผ่านพอร์ต 3000: ไม่มี cookie → 401; login แล้ว request ไปถึงทั้ง 5 service (ได้ 404 เพราะยังไม่มี route ไม่ใช่ 502 แปลว่า internal JWT ใช้ได้); ส่งไฟล์ 4 MB ผ่าน
+- ในเบราว์เซอร์จริง: login → `/auth/me` ได้ผู้ใช้เดิม → logout → 401 และ JavaScript อ่าน cookie ไม่ได้
+- inventory ติดต่อไม่ได้ → 503 ระบุ inventory ตัวเดียว
+- database ล่ม → 503 ทุกตัวเป็น `error` พร้อม `db: "down"` แล้วกลับมาเป็น 200 เองโดยไม่มี process ตาย
+
+**ต่างจากแผน**
+
+- **ไม่ได้รัน `docker compose stop postgres`** เพราะ `pnpm dev` ของ KumPong ใช้ database นั้นอยู่ จึงเปิด service อีกชุดที่พอร์ต 3909–3915 ต่อ database ผ่าน TCP relay แล้วตัด relay แทน ปิดทั้งหมดแล้ว
+- เพิ่มการกัน prefix ที่ encode ไว้ เช่น `/api/%76%31/tickets`: Hono ถอด encode ก่อนเทียบ route จึงตรงกับ `/api/v1` ถ้าตัด prefix ตามความยาวจะได้ URL ปลายทางเพี้ยน ตอนนี้ตอบ 404 (หรือ 401 ถ้าไม่มี cookie) และไม่เรียกปลายทาง มี test แล้ว
+- `docs/11` §4: แทนแถว "ตอนนี้ service ยังเป็นไฟล์เปล่า" ซึ่งไม่จริงแล้ว
+
+**ยังไม่ได้ตรวจ:** CI บน GitHub, การตั้ง `API_URL` บน Vercel และ timeout 10/25 วินาทีด้วยเวลาจริง (test ตรวจว่าใช้ค่าถูก แต่จำลองการหมดเวลา)
+
+**ก่อน merge** ผู้อนุมัติอ่าน `proxy.route.ts` และ `dev-auth.route.ts` ตามข้อ 2
