@@ -5,7 +5,7 @@
 | ADR                                      | เรื่อง                                               | สถานะ              |
 | ---------------------------------------- | -------------------------------------------------- | ------------------ |
 | [0001](0001-monorepo-pnpm.md)            | Monorepo ด้วย pnpm workspaces (ของหลาย service)     | Accepted (แก้ไข)    |
-| [0002](0002-api-contract.md)             | Contract ระหว่าง service และ Web (Zod ใน contracts) | Accepted (มี spike) |
+| [0002](0002-api-contract.md)             | Contract ระหว่าง service และ Web (Zod ใน contracts) | Accepted           |
 | [0003](0003-quotation-versioning.md)     | ใบเสนอราคาเป็น entity ที่มีเวอร์ชัน                      | Accepted           |
 | [0004](0004-stock-deduction.md)          | ตัดสต็อกด้วย Saga + idempotent API + ledger           | Accepted (เขียนใหม่) |
 | [0005](0005-biome.md)                    | ใช้ Biome แทน ESLint + Prettier                     | Accepted           |

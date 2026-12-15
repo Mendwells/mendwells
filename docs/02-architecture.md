@@ -121,7 +121,7 @@ db (Drizzle) / clients  query ของตัวเอง หรือเรี�
 
 ### 5.1 เขียน route บน `service-kit`
 
-`createApp()` ใน `app.ts` เตรียมให้แล้ว: request id, access log, error envelope, `GET /health` และการตรวจ internal JWT **ทุก path ยกเว้น `/health`** เจ้าของ service จึงเขียนแค่ 3 ที่
+`createApp()` ใน `app.ts` เตรียมให้แล้ว: request id, access log, error envelope, `GET /health`, `/docs` กับ `/openapi.json` (ปิดใน production) และการตรวจ internal JWT **ทุก path ยกเว้น `/health` และเอกสารสองเส้นนี้** เจ้าของ service จึงเขียนแค่ 3 ที่
 
 | ต้องเขียน                                                                  | ไม่ต้องเขียน (service-kit ทำให้)                                     |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------- |
@@ -232,7 +232,7 @@ sequenceDiagram
 - Web รู้จักแค่ gateway — **ไม่รู้ว่ามีกี่ service**
 - **Portal (`/track/[token]`)** ใช้ Server Component ดึงข้อมูลตอนโหลด + Client Component สำหรับ polling/ปุ่มอนุมัติ
 - **Dashboard** เป็น client-heavy; ป้องกันด้วย middleware ที่เช็ค cookie
-- **Type-safe contract:** ทุก request/response ที่ web เรียกนิยามด้วย Zod ใน `packages/contracts` ([ADR-0002](adr/0002-api-contract.md))
+- **Type-safe contract:** ทุก request/response ที่ web เรียกนิยามด้วย Zod ใน `packages/contracts`; web มี client ของตัวเองที่ `apps/web/src/lib/api-client.ts` ซึ่ง parse response ด้วย schema นั้นและแปลง error envelope เป็น `ApiError` — ไม่ใช้ Hono RPC ([ADR-0002](adr/0002-api-contract.md))
 
 ## 9. Conventions ร่วม
 
