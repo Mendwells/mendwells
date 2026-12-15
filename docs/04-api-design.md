@@ -270,7 +270,7 @@ stateDiagram-v2
 
 | HTTP | code                                                                                    | ความหมาย                                                   |
 | ---- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 400  | `VALIDATION_ERROR`                                                                      | Zod ไม่ผ่าน (`details` = รายการ field)                       |
+| 400  | `VALIDATION_ERROR`                                                                      | Zod ไม่ผ่าน หรืออ่าน body ไม่ได้ (รูปแบบ `details` อยู่ใต้ตาราง)     |
 | 401  | `UNAUTHENTICATED`                                                                       | ไม่มี/หมดอายุ session หรือ internal JWT ไม่ถูกต้อง                |
 | 403  | `FORBIDDEN`                                                                             | role ไม่พอ / `iss` ของ internal JWT ไม่ได้รับอนุญาต             |
 | 404  | `NOT_FOUND`                                                                             | รวมกรณี public token ผิด                                     |
@@ -280,7 +280,22 @@ stateDiagram-v2
 | 503  | `UPSTREAM_UNAVAILABLE`                                                                  | เรียก service ปลายทางไม่ได้/timeout (`details.service` ระบุชื่อ) |
 | 500  | `INTERNAL_ERROR`                                                                        | ห้ามหลุด stack trace ออกไป                                   |
 
-`service-client` แปลง error ของ service ปลายทางเป็น `AppError` ให้อัตโนมัติ และ `requestId` ติดไปกับทุก error เพื่อไล่ log ข้าม service ได้
+**`details` ของ `VALIDATION_ERROR`**
+
+- ไม่ผ่าน schema: array ของ `{in, path, message}` เช่น `[{"in": "json", "path": "items.0.quantity", "message": "..."}]` โดย `in` เป็น `json`, `query`, `param`, `header`, `form` หรือ `cookie` และไม่มีค่าที่ผู้ใช้ส่งมา
+- อ่าน body ไม่ได้: `{reason}` เป็น `malformed_request` (เช่น JSON เสีย), `unsupported_media_type`, `payload_too_large` หรือ `unprocessable`
+
+**Error จาก service ปลายทาง** — `service-client` แปลงเป็น `AppError` ให้อัตโนมัติ และ `requestId` ติดไปกับทุก error เพื่อไล่ log ข้าม service ได้
+
+| ปลายทางตอบ                                                                                                                           | ผู้เรียกได้                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| 404/409 ที่เป็น envelope และ code เป็น `NOT_FOUND`, `INVALID_TRANSITION`, `INSUFFICIENT_STOCK`, `PHONE_EXISTS`, `QUOTATION_NOT_EDITABLE` | code, message และ `details` เดิม                                  |
+| 4xx อื่น (รวม 400/401/403/429)                                                                                                         | `UPSTREAM_ERROR` `{service, upstreamStatus, upstreamCode?}`      |
+| 5xx                                                                                                                                  | `UPSTREAM_ERROR` `{service, upstreamStatus}`                     |
+| 2xx แต่ body ผิด schema                                                                                                                | `UPSTREAM_ERROR` `{service, reason: "invalid_response"}`         |
+| ต่อไม่ได้/timeout                                                                                                                       | `UPSTREAM_UNAVAILABLE` `{service, reason: "network"\|"timeout"}` |
+
+400/401/403 จากปลายทางไม่ถูกส่งต่อ เพราะเป็นความผิดระหว่าง service (เช่น secret ไม่ตรง) ไม่ใช่ความผิดของผู้ใช้
 
 ## 8. ข้อตกลงอื่นๆ
 

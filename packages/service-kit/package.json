@@ -18,11 +18,13 @@
   "scripts": {
     "dev": "tsup src/index.ts --format esm --dts --watch",
     "build": "tsup src/index.ts --format esm --dts --clean",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@mendwell/contracts": "workspace:*",
+    "@hono/node-server": "^1.14.0",
     "@hono/zod-openapi": "^1.0.0",
+    "@mendwell/contracts": "workspace:*",
     "drizzle-orm": "^0.44.0",
     "hono": "^4.9.0",
     "pg": "^8.16.0",
@@ -32,6 +34,7 @@
     "@types/node": "^22.0.0",
     "@types/pg": "^8.15.0",
     "tsup": "^8.5.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
   }
 }

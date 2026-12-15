@@ -11,6 +11,8 @@
 | **Contract**            | Vitest + Zod ใน `packages/contracts`          | ผู้ให้บริการตอบตรง schema; ผู้เรียกใช้ schema เดียวกันแปลง response                  | `services/<name>/tests/contract/`                    | ทุก PR                        |
 | **System / E2E**        | Playwright บน `docker compose --profile full` | flow หลักผ่านเบราว์เซอร์ + ทุก service จริง                                      | `e2e/`                                               | ทุก PR เข้า `main` หรือ nightly |
 
+Test ของ `packages/*` อยู่ที่ `packages/<name>/tests/` ไม่ต้องใช้ Postgres และรันทุก PR ใน job `quality`
+
 **หลักการ:** ลงแรงที่ Unit + Service integration + **การทดสอบความล้มเหลวของ saga** ก่อน — จุดที่พังแล้วเจ็บคือเงินและสต็อก ไม่ใช่ปุ่มสี
 
 ### Contract test คืออะไรในโปรเจคนี้
@@ -22,22 +24,22 @@
 
 ## 2. ข้อบังคับ — ต้องมี test เสมอ
 
-| หัวข้อ                           | Service            | เคสที่ต้องมี                                                                         |
-| ------------------------------ | ------------------ | -------------------------------------------------------------------------------- |
-| State machine                  | repair / contracts | ทุกการเปลี่ยนที่อนุญาต ✅ และตัวอย่างที่ไม่อนุญาต ❌ (table-driven จาก `TICKET_TRANSITIONS`) |
-| คิดเงิน                          | repair             | VAT ปัดเศษ, จำนวนทศนิยมของค่าแรง, ผลรวมไม่เพี้ยนจาก floating point                     |
-| **Saga: สำเร็จ**                | repair + inventory | ใบ `SENT` → `APPROVED`, ticket `IN_PROGRESS`, สต็อกลด, มี movement, มี status log   |
-| **Saga: สต็อกไม่พอ**             | repair + inventory | inventory rollback ครบ (ไม่ตัดครึ่งๆ), ใบกลับเป็น `SENT`, ตอบ 409                      |
-| **Saga: อนุมัติซ้ำ/พร้อมกัน**        | repair             | `Promise.all` 2 request → ตัดสต็อกครั้งเดียว                                          |
-| **Saga: inventory ล่ม/timeout** | repair             | ใบค้าง `APPROVING`, ตอบ 202; เมื่อ inventory กลับมา **reconciler** ทำให้จบโดยไม่ตัดซ้ำ   |
-| **Saga: repair ตายหลังตัดแล้ว**   | repair             | จำลอง (throw ก่อน TX2) → reconciler เรียกซ้ำด้วย key เดิมได้ `DEDUCTED` เดิม แล้วจบ      |
-| Idempotency                    | inventory          | เรียก `deductions` ด้วย key เดิม 5 ครั้ง → ตัด 1 ครั้ง, คืนผลเดิม                          |
-| Stock invariant                | inventory          | หลังชุดเหตุการณ์สุ่ม `parts.stock_qty == SUM(stock_movements.delta)`                   |
-| Authorization                  | ทุก service         | route ที่ป้องกัน: ไม่มี internal JWT → 401, `iss`/role ผิด → 403 (matrix)               |
-| Internal API ไม่รั่ว              | gateway            | `/internal/*` ผ่าน gateway ต้องไม่ถึง service (404)                                  |
-| Public portal                  | gateway + repair   | token ผิด → 404; response ไม่มี field ภายใน; เบอร์ถูก mask; media ล่ม → ยังตอบได้        |
-| History lookup                 | customer + gateway | เบอร์/ทะเบียนหลายรูปแบบได้ผลเท่ากัน; repair ล่ม → ธง `ticketsUnavailable`               |
-| Ticket code                    | repair             | สร้างพร้อมกัน 20 ใบ ไม่ซ้ำ                                                            |
+| หัวข้อ                           | Service            | เคสที่ต้องมี                                                                                                                         |
+| ------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| State machine                  | repair / contracts | ทุกการเปลี่ยนที่อนุญาต ✅ และตัวอย่างที่ไม่อนุญาต ❌ (table-driven จาก `TICKET_TRANSITIONS`)                                                 |
+| คิดเงิน                          | repair             | VAT ปัดเศษ, จำนวนทศนิยมของค่าแรง, ผลรวมไม่เพี้ยนจาก floating point                                                                     |
+| **Saga: สำเร็จ**                | repair + inventory | ใบ `SENT` → `APPROVED`, ticket `IN_PROGRESS`, สต็อกลด, มี movement, มี status log                                                   |
+| **Saga: สต็อกไม่พอ**             | repair + inventory | inventory rollback ครบ (ไม่ตัดครึ่งๆ), ใบกลับเป็น `SENT`, ตอบ 409                                                                      |
+| **Saga: อนุมัติซ้ำ/พร้อมกัน**        | repair             | `Promise.all` 2 request → ตัดสต็อกครั้งเดียว                                                                                          |
+| **Saga: inventory ล่ม/timeout** | repair             | ใบค้าง `APPROVING`, ตอบ 202; เมื่อ inventory กลับมา **reconciler** ทำให้จบโดยไม่ตัดซ้ำ                                                   |
+| **Saga: repair ตายหลังตัดแล้ว**   | repair             | จำลอง (throw ก่อน TX2) → reconciler เรียกซ้ำด้วย key เดิมได้ `DEDUCTED` เดิม แล้วจบ                                                      |
+| Idempotency                    | inventory          | เรียก `deductions` ด้วย key เดิม 5 ครั้ง → ตัด 1 ครั้ง, คืนผลเดิม                                                                          |
+| Stock invariant                | inventory          | หลังชุดเหตุการณ์สุ่ม `parts.stock_qty == SUM(stock_movements.delta)`                                                                   |
+| Authorization                  | ทุก service         | route ที่ป้องกัน: ไม่มี internal JWT → 401, `iss`/role ผิด → 403 (matrix — ดูตัวอย่างที่ `packages/service-kit/tests/internal-auth.test.ts`) |
+| Internal API ไม่รั่ว              | gateway            | `/internal/*` ผ่าน gateway ต้องไม่ถึง service (404)                                                                                  |
+| Public portal                  | gateway + repair   | token ผิด → 404; response ไม่มี field ภายใน; เบอร์ถูก mask; media ล่ม → ยังตอบได้                                                        |
+| History lookup                 | customer + gateway | เบอร์/ทะเบียนหลายรูปแบบได้ผลเท่ากัน; repair ล่ม → ธง `ticketsUnavailable`                                                               |
+| Ticket code                    | repair             | สร้างพร้อมกัน 20 ใบ ไม่ซ้ำ                                                                                                            |
 
 ## 3. Test Data & Isolation
 

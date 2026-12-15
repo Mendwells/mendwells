@@ -119,6 +119,68 @@ db (Drizzle) / clients  query ของตัวเอง หรือเรี�
 6. การเรียก service อื่นต้องผ่าน `service-client` (timeout, retry เฉพาะ idempotent, ส่งต่อ `X-Request-Id`, แปลง error)
 7. ตรวจ env ด้วย Zod ตอน boot ถ้าผิดให้ crash ทันที
 
+### 5.1 เขียน route บน `service-kit`
+
+`createApp()` ใน `app.ts` เตรียมให้แล้ว: request id, access log, error envelope, `GET /health` และการตรวจ internal JWT **ทุก path ยกเว้น `/health`** เจ้าของ service จึงเขียนแค่ 3 ที่
+
+| ต้องเขียน                                                                  | ไม่ต้องเขียน (service-kit ทำให้)                                     |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| schema ใน `packages/contracts` (ของ internal API มีแล้ว)                   | แปลง Zod error เป็น `400 VALIDATION_ERROR`                        |
+| route ใน `modules/<ชื่อ>/<ชื่อ>.route.ts` พร้อม `requireIssuer`/`requireRole` | ตรวจลายเซ็นและอายุของ internal JWT (ไม่ผ่าน → 401)                   |
+| `app.route("/", <ชื่อ>Router)` ใน `app.ts`                                 | แปลง `AppError` เป็น envelope, ใส่ `X-Request-Id`, เขียน access log |
+
+ตัวอย่าง (ตรงกับ `packages/service-kit/tests/recipe.test.ts` ซึ่งรันใน CI ถ้าแก้ให้แก้ทั้งสองที่):
+
+```ts
+// services/customer/src/modules/devices/devices.route.ts
+import { createRoute } from "@hono/zod-openapi";
+import {
+  ErrorEnvelopeSchema,
+  GetDeviceParamsSchema,
+  GetDeviceResponseSchema,
+} from "@mendwell/contracts";
+import { AppError, createRouter, requireIssuer, requireRole } from "@mendwell/service-kit";
+import { findDevice } from "./devices.service";
+
+const getDevice = createRoute({
+  method: "get",
+  path: "/internal/devices/{id}",
+  request: { params: GetDeviceParamsSchema },
+  responses: {
+    200: {
+      description: "Device",
+      content: { "application/json": { schema: GetDeviceResponseSchema } },
+    },
+    404: {
+      description: "Not found",
+      content: { "application/json": { schema: ErrorEnvelopeSchema } },
+    },
+  },
+});
+
+export const devicesRouter = createRouter();
+devicesRouter.use("/internal/devices/*", requireIssuer("repair"), requireRole("SYSTEM"));
+devicesRouter.openapi(getDevice, async (c) => {
+  const { id } = c.req.valid("param"); // wrong id -> 400 VALIDATION_ERROR
+  const device = await findDevice(id);
+  if (!device) throw new AppError("NOT_FOUND", "Device not found"); // -> 404 envelope
+  return c.json(device, 200);
+});
+
+// services/customer/src/app.ts
+app.route("/", devicesRouter);
+```
+
+กติกา:
+
+- สร้าง router ด้วย `createRouter()` เสมอ ไม่ใช่ `new OpenAPIHono()` เพื่อให้ validation error เป็น envelope เดียวกันไม่ว่าจะ mount ที่ไหน
+- `app.use()` / `router.use()` มีผลเฉพาะกับ route ที่ลงทะเบียน **หลัง** บรรทัดนั้น จึงต้องเขียน `requireIssuer`/`requireRole` ก่อน `.openapi()`
+- `/internal/*` ใช้ `requireIssuer(<service ที่เรียก>)` ตามคอลัมน์ "เรียกโดย" ของ [04 §4](04-api-design.md) คู่กับ `requireRole("SYSTEM")`; route ของพนักงานใช้ `requireRole("ADMIN", "STAFF", …)` ตาม [04 §1](04-api-design.md)
+- body ที่ต้องส่งมาเสมอให้ใส่ `required: true` ใน `request.body` ไม่งั้น request ที่ไม่มี body จะผ่าน validation
+- ผู้เรียกคือใครดูที่ `c.var.internal` (`iss`, `sub`, `role`, `rid`)
+- เรียก service อื่นด้วย `createServiceClient({ service, caller, baseUrl, secret })` แล้วส่ง `schema` จาก contracts กับ `requestId: c.var.requestId` ทุกครั้ง; GET ถูก retry ให้เอง ส่วน POST ใส่ `idempotent: true` ได้เฉพาะ endpoint ที่ [04 §4](04-api-design.md) ระบุว่า idempotent; ค่าที่มาจากผู้ใช้ใน path ต้องผ่าน `encodeURIComponent()`
+- **ห้ามแก้ `packages/service-kit` เอง** ถ้าขาดความสามารถใดให้เปิด Issue หา KumPong บอกว่าต้องการทำอะไร
+
 ## 6. Gateway และความปลอดภัยระหว่าง service
 
 ```mermaid
@@ -137,7 +199,19 @@ sequenceDiagram
 
 - Service ภายใน **ไม่ควรเปิดสู่สาธารณะ** (ใน compose ไม่ publish port; ถ้า PaaS ไม่มี private network ก็ยังปลอดภัยพอด้วย internal JWT แต่ควรจำกัดการเข้าถึงเพิ่ม)
 - การเรียกระหว่าง service (เช่น repair → inventory) ใช้ internal JWT ที่ service นั้นเซ็นเอง (`iss=repair`, `role=SYSTEM`)
-- Route `/public/*` ไม่มี session — gateway ใส่ `sub=public` และ service ตรวจ `public_token` เอง
+- Route `/public/*` ไม่มี session — gateway ใส่ `sub=public`, `role=PUBLIC` และ service ตรวจ `public_token` เอง
+- Claims ของ internal JWT (ต้องครบทั้ง 6 ตัว ขาดตัวใดได้ 401):
+
+  | Claim  | ผู้ใช้ที่ล็อกอิน (gateway)          | ไม่ล็อกอิน: `/public/*`, `/auth/login` (gateway) | service → service             |
+  | ------ | ---------------------------- | --------------------------------------------- | ----------------------------- |
+  | `iss`  | `gateway`                    | `gateway`                                     | ชื่อ service ผู้เรียก เช่น `repair` |
+  | `sub`  | user id                      | `public`                                      | ชื่อ service เดียวกับ `iss`       |
+  | `role` | `ADMIN`/`STAFF`/`TECHNICIAN` | `PUBLIC`                                      | `SYSTEM`                      |
+  | `rid`  | request id                   | request id                                    | request id                    |
+  | `iat`  | เวลาที่ออก (วินาที)              | เหมือนกัน                                       | เหมือนกัน                       |
+  | `exp`  | `iat + 60`                   | เหมือนกัน                                       | เหมือนกัน                       |
+
+  `requireRole()` ไม่ให้ `PUBLIC` และ `SYSTEM` ผ่าน เว้นแต่ route ระบุไว้เอง
 - ใช้ HS256 + secret ร่วมกันใน MVP; ทางเลือกในอนาคต: คีย์คู่ (ES256) ให้ identity เซ็น gateway ตรวจด้วย public key ([ADR-0009](adr/0009-microservices-boundaries.md))
 
 ## 7. ความทนทานต่อความล้มเหลว (Failure modes)
@@ -162,18 +236,18 @@ sequenceDiagram
 
 ## 9. Conventions ร่วม
 
-| เรื่อง           | ข้อตกลง                                                                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Error envelope | `{ "error": { "code": "INVALID_TRANSITION", "message": "...", "details": {} } }` — service ทุกตัวใช้ตัวเดียวกันจาก `service-kit` ([04 §7](04-api-design.md)) |
-| Correlation    | ทุก request มี `X-Request-Id` (gateway สร้าง, ส่งต่อทุก hop, ใส่ใน log ทุกบรรทัด)                                                                               |
-| Health         | `GET /health` ทุก service (`{status, db}`) — gateway รวมสถานะทุก service ที่ `GET /health/all`                                                             |
-| ID             | `uuid` (`defaultRandom()`); ลูกค้าเห็นเฉพาะ `ticket_code` และ `public_token`                                                                              |
-| เงิน            | `numeric(12,2)` ใน DB, คำนวณเป็นสตางค์ในโค้ด ([ADR-0006](adr/0006-money-handling.md))                                                                     |
-| เวลา           | `timestamptz`, ส่งออกเป็น ISO-8601 UTC                                                                                                                   |
-| Naming         | ไฟล์ `kebab-case`/`<module>.<role>.ts`, DB `snake_case`, TS `camelCase`, enum `SCREAMING_SNAKE_CASE`                                                    |
-| Internal API   | path ขึ้นต้น `/internal/*` — ใช้ได้เฉพาะเมื่อ internal JWT มี `iss` เป็น service ที่ได้รับอนุญาต; **ห้ามเปิดผ่าน gateway**                                              |
-| Logging        | `hono/logger` + request-id; ห้าม log password/token/PII                                                                                                 |
-| ภาษา           | โค้ด/คอมเมนต์/commit เป็นอังกฤษ; เอกสารภายในเป็นไทย; ข้อความบน UI เป็นไทย                                                                                     |
+| เรื่อง           | ข้อตกลง                                                                                                                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Error envelope | `{ "error": { "code": "INVALID_TRANSITION", "message": "...", "details": {}, "requestId": "..." } }` — service ทุกตัวใช้ตัวเดียวกันจาก `service-kit` ([04 §7](04-api-design.md))                                                                                    |
+| Correlation    | ทุก request มี `X-Request-Id` — **gateway สร้างใหม่เสมอ ไม่ใช้ค่าจากภายนอก**; service ภายในใช้ค่าที่ส่งมา (ถ้ารูปแบบไม่ถูกจะสร้างใหม่) แล้วส่งต่อทุก hop และใส่ใน log ทุกบรรทัด                                                                                                        |
+| Health         | `GET /health` ทุก service ไม่ต้องมี JWT: `200 {"status":"ok","service":"customer","db":"up"}` หรือ `503 {"status":"error","service":"customer","db":"down"}` เมื่อ database ไม่ตอบภายใน 2 วินาที; gateway ไม่มี key `db` — gateway รวมสถานะทุก service ที่ `GET /health/all` |
+| ID             | `uuid` (`defaultRandom()`); ลูกค้าเห็นเฉพาะ `ticket_code` และ `public_token`                                                                                                                                                                                     |
+| เงิน            | `numeric(12,2)` ใน DB, คำนวณเป็นสตางค์ในโค้ด ([ADR-0006](adr/0006-money-handling.md))                                                                                                                                                                            |
+| เวลา           | `timestamptz`, ส่งออกเป็น ISO-8601 UTC                                                                                                                                                                                                                          |
+| Naming         | ไฟล์ `kebab-case`/`<module>.<role>.ts`, DB `snake_case`, TS `camelCase`, enum `SCREAMING_SNAKE_CASE`                                                                                                                                                           |
+| Internal API   | path ขึ้นต้น `/internal/*` — ใช้ได้เฉพาะเมื่อ internal JWT มี `iss` เป็น service ที่ได้รับอนุญาต; **ห้ามเปิดผ่าน gateway**                                                                                                                                                     |
+| Logging        | access log ของ `service-kit` เป็น JSON บรรทัดละ request พร้อม request id; log **route pattern** (`/public/tickets/:token`) ไม่ใช่ path จริง เพราะ path มี `public_token` ([ADR-0008](adr/0008-public-access-token.md)); ห้าม log password/token/PII                   |
+| ภาษา           | โค้ด/คอมเมนต์/commit เป็นอังกฤษ; เอกสารภายในเป็นไทย; ข้อความบน UI เป็นไทย                                                                                                                                                                                            |
 
 ## 10. Deployment (เป้าหมายพอร์ต)
 

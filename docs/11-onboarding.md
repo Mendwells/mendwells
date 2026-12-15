@@ -81,7 +81,7 @@ pnpm dev
 กติกาที่พลาดบ่อย:
 
 - **ห้าม import ข้าม `services/*`** และห้ามต่อ database ของ service อื่น — เรียกผ่าน HTTP เท่านั้น
-- **ห้ามแก้ `packages/service-kit` ตรงๆ** — เปิด Issue หรือ PR ให้ KumPong รีวิว
+- **ห้ามแก้ `packages/service-kit` ตรงๆ** — วิธีเพิ่ม route โดยไม่ต้องแก้อยู่ที่ [02 §5.1](02-architecture.md) ถ้า service-kit ยังไม่มีสิ่งที่ต้องการ ให้เปิด Issue หรือ PR ให้ KumPong รีวิว
 - โค้ด คอมเมนต์ และ commit เป็น **ภาษาอังกฤษ** ส่วนเอกสารและข้อความบน UI เป็นภาษาไทย
 
 ## 6. ทำงานหนึ่งชิ้น ตั้งแต่ต้นจนเปิด PR
