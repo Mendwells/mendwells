@@ -11,7 +11,7 @@
   <img alt="Status" src="https://img.shields.io/badge/status-in%20development-orange" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6" />
   <img alt="Architecture" src="https://img.shields.io/badge/architecture-microservices-0a7ea4" />
-  <!-- CI badge: add after first push (see docs/10-github-org-setup.md) -->
+  <a href="https://github.com/Mendwells/mendwells/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Mendwells/mendwells/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
 </p>
 
 > 🚧 Work in progress — a team project built during a university break. The planning documents in [`docs/`](docs/) are complete; implementation follows the [roadmap](docs/06-roadmap.md).
@@ -69,7 +69,7 @@ Details: [Architecture](docs/02-architecture.md) · [Database](docs/03-database.
 - **End-to-end type safety:** Zod schemas, enums and the ticket state machine live in `packages/contracts` ([ADR-0002](docs/adr/0002-api-contract.md))
 - **Money done right:** `numeric(12,2)`, integer-satang arithmetic, price snapshots on quotes ([ADR-0006](docs/adr/0006-money-handling.md))
 - **Secure public access:** unguessable tokens instead of sequential ticket numbers ([ADR-0008](docs/adr/0008-public-access-token.md))
-- **CI/CD on GitHub Actions:** per-service matrix for tests and Docker builds; images published to GHCR from `main`
+- **CI/CD on GitHub Actions:** a single `quality` job lints, builds, typechecks and tests each service against its own database; every service image is published to GHCR from `main`
 
 ## Tech stack
 
@@ -86,8 +86,8 @@ Details: [Architecture](docs/02-architecture.md) · [Database](docs/03-database.
 **Prerequisites:** Node.js 22+ (see `.nvmrc`), [pnpm](https://pnpm.io) 10 (`corepack enable`), Docker.
 
 ```bash
-git clone https://github.com/<org>/mendwell.git
-cd mendwell
+git clone https://github.com/Mendwells/mendwells.git
+cd mendwells
 pnpm install
 
 pnpm setup:env      # creates every .env from .env.example with generated secrets
@@ -128,13 +128,14 @@ assets/brand           Logo and brand assets
 
 ## Documentation
 
-|                                                                                                                 |                     |
-| --------------------------------------------------------------------------------------------------------------- | ------------------- |
-| [Overview](docs/00-overview.md) · [Requirements](docs/01-requirements.md)                                       | What and why        |
-| [Architecture](docs/02-architecture.md) · [Database](docs/03-database.md) · [API design](docs/04-api-design.md) | How it works        |
-| [Team & ownership](docs/05-team-and-ownership.md) · [Roadmap](docs/06-roadmap.md)                               | Who and when        |
-| [Testing](docs/07-testing-strategy.md) · [CI/CD & Git workflow](docs/08-cicd-and-git-workflow.md)               | Quality             |
-| [AI-assisted workflow](docs/09-ai-workflow.md) · [ADRs](docs/adr/README.md)                                     | Process & decisions |
+|                                                                                                                 |                                       |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| [Overview](docs/00-overview.md) · [Requirements](docs/01-requirements.md)                                       | What and why                          |
+| [Architecture](docs/02-architecture.md) · [Database](docs/03-database.md) · [API design](docs/04-api-design.md) | How it works                          |
+| [Onboarding](docs/11-onboarding.md)                                                                             | Start here if you are new to the team |
+| [Team & ownership](docs/05-team-and-ownership.md) · [Roadmap](docs/06-roadmap.md)                               | Who and when                          |
+| [Testing](docs/07-testing-strategy.md) · [CI/CD & Git workflow](docs/08-cicd-and-git-workflow.md)               | Quality                               |
+| [AI-assisted workflow](docs/09-ai-workflow.md) · [ADRs](docs/adr/README.md)                                     | Process & decisions                   |
 
 ## Team
 

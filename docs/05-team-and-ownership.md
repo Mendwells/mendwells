@@ -73,7 +73,7 @@
 
 - ห้าม push ตรงเข้า `main` — ทำผ่าน PR เสมอ ([08](08-cicd-and-git-workflow.md))
 - 1 PR = 1 เรื่อง, เป้า ≤ ~400 บรรทัด; **PR ที่แตะหลาย service ต้องมีเหตุผล** (ปกติ 1 PR = 1 service + `contracts`)
-- ทุก PR ต้องมี reviewer อย่างน้อย 1 คนที่ไม่ใช่ผู้เขียน; CODEOWNERS ขอ review จากเจ้าของโดยอัตโนมัติ
+- ทุก PR ต้องมี reviewer อย่างน้อย 1 คนที่ไม่ใช่ผู้เขียน; CODEOWNERS ขอ review จากเจ้าของโดยอัตโนมัติ — **ข้อยกเว้นชั่วคราว:** PR ของ KumPong ใช้ bypass ของ admin ได้จนกว่าสมาชิกจะเข้าทีมครบ ([08 §3](08-cicd-and-git-workflow.md))
 - PR ของ KumPong ให้ Bon/พี่นอร์ทรีวิวสลับกัน (ฝึกอ่านโค้ด BE หลัก) ส่วน PR สองคนนั้น KumPong รีวิวเป็นหลัก
 
 **การเปลี่ยน contract (กฎเหล็กของ microservices)**

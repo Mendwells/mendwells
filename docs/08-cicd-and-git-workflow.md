@@ -27,6 +27,8 @@ docs(api): add approval saga sequence diagram
 3. CI ต้องเขียวทั้งหมด + อย่างน้อย 1 approval จากคนที่ไม่ใช่ผู้เขียน
 4. ผู้เขียนเป็นคนกด Squash merge เอง (หลังผ่านเงื่อนไข)
 
+> **ข้อยกเว้นชั่วคราว:** GitHub ไม่ให้ approve PR ของตัวเอง ดังนั้น PR ของ KumPong ให้ใช้ bypass ของ Repository admin แทน approval ไปก่อน **จนกว่า Bon และพี่นอร์ทจะเข้าทีมครบ** — bypass ใช้แทน approval เท่านั้น CI ยังต้องเขียวก่อน merge
+
 ## 4. CI — `.github/workflows/ci.yml`
 
 ทำงานเมื่อมี PR และเมื่อ push เข้า `main` (ยกเลิกรันเก่าอัตโนมัติถ้ามี push ใหม่)
@@ -54,7 +56,7 @@ docs(api): add approval saga sequence diagram
 
 1. ทริกเกอร์ด้วย `workflow_run` ของ CI (เฉพาะ branch `main` และ conclusion = success)
 2. Login GHCR ด้วย `GITHUB_TOKEN` (ไม่ต้องสร้าง secret เอง)
-3. Matrix ต่อ service: tag `sha-<commit>` และ `latest` → `ghcr.io/<org>/<repo>/<service>`
+3. Matrix ต่อ service: tag `sha-<commit>` และ `latest` → `ghcr.io/mendwells/mendwells/<service>`
 4. **Deploy job ปิดอยู่เป็นค่าเริ่มต้น** — จะรันเมื่อมี Repository variable `DEPLOY_ENABLED=true` และมี secret hook ต่อ service (`DEPLOY_HOOK_GATEWAY`, `DEPLOY_HOOK_IDENTITY`, …) ผูกกับ Environment `production`; service ที่ไม่มี hook จะถูกข้าม
 5. **Web** ไม่ผ่าน Actions — เชื่อม repo กับ Vercel โดยตรง (preview ทุก PR, production จาก `main`) แล้วตั้ง `API_URL` ชี้ไปที่ gateway
 
@@ -76,6 +78,7 @@ docs(api): add approval saga sequence diagram
 - Require status checks: `quality`, `docker-build`, `compose-validate`, `PR title` (เลือกได้หลังรันสำเร็จแล้ว)
 - Require branches to be up to date before merging
 - Require linear history · Block force pushes · Block deletions
+- Bypass: Repository admin เฉพาะผ่าน pull request (ใช้ตามข้อยกเว้นใน §3) — ค่าที่ตั้งจริงดู [10 §6](10-github-org-setup.md)
 
 ## 7. Release
 
