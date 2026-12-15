@@ -1,0 +1,39 @@
+# Ownership map - keep in sync with docs/05-team-and-ownership.md
+# Last matching pattern wins. Reviewers are requested automatically.
+
+# Default: project lead reviews everything not listed below
+*                                        @KumPong
+
+# --- Core services and shared packages (KumPong) ---
+/services/gateway/                       @KumPong
+/services/identity/                      @KumPong
+/services/repair/                        @KumPong
+/packages/service-kit/                   @KumPong
+/packages/contracts/                     @KumPong
+
+# --- Customer + inventory services (qonnow) ---
+/services/customer/                      @qonnow
+/services/inventory/                     @qonnow
+
+# --- Media service (SaBo4K) ---
+/services/media/                         @SaBo4K
+
+# --- Contract files owned by the service owner (more specific -> after /packages/contracts/) ---
+/packages/contracts/src/schemas/customer.ts   @qonnow
+/packages/contracts/src/schemas/part.ts       @qonnow
+/packages/contracts/src/schemas/media.ts      @SaBo4K
+
+# --- Web: shell + portal (SaBo4K) ---
+/apps/web/                               @SaBo4K
+
+# Web areas owned by others (more specific -> must come after /apps/web/)
+/apps/web/src/app/**/customers/          @qonnow
+/apps/web/src/app/**/parts/              @qonnow
+/apps/web/src/app/**/quotations/         @KumPong
+
+# --- Infra, CI/CD and docs: KumPong ---
+/.github/                                @KumPong
+/docs/                                   @KumPong
+/docker/                                 @KumPong
+/docker-compose.yml                      @KumPong
+/scripts/                                @KumPong

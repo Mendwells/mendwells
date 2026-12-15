@@ -1,0 +1,37 @@
+{
+  "name": "@mendwell/service-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared runtime helpers for every service: app factory, env, errors, internal auth, service client",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "tsup src/index.ts --format esm --dts --watch",
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mendwell/contracts": "workspace:*",
+    "@hono/zod-openapi": "^1.0.0",
+    "drizzle-orm": "^0.44.0",
+    "hono": "^4.9.0",
+    "pg": "^8.16.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.0"
+  }
+}

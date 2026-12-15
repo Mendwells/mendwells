@@ -1,0 +1,38 @@
+name: Feature / Task
+description: งานใหม่หรือ user story
+labels: ["type:feature"]
+body:
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement ID
+      description: อ้างอิงจาก docs/01-requirements.md
+      placeholder: FR-22
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: รายละเอียด
+      description: ต้องการอะไร และเพื่ออะไร
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Given ... When ... Then ...
+    validations:
+      required: true
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: Sprint
+      options: ["0", "1", "2", "3", "4", "5", "6"]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: บันทึกเพิ่มเติม / Dependencies

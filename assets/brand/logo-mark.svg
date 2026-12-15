@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Mendwell">
+  <rect width="128" height="128" rx="28" fill="#0F2A43"/>
+  <!-- wrench: handle + open-jaw head, rotated 45deg -->
+  <g transform="rotate(45 64 52)">
+    <rect x="58" y="42" width="12" height="50" rx="6" fill="#FFFFFF"/>
+    <circle cx="64" cy="36" r="17" fill="#FFFFFF"/>
+    <rect x="57.5" y="14" width="13" height="19" fill="#0F2A43"/>
+  </g>
+  <!-- flow: three connected nodes (ticket moving through stages) -->
+  <path d="M40 108 H88" stroke="#14B8A6" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="40" cy="108" r="6" fill="#14B8A6"/>
+  <circle cx="64" cy="108" r="6" fill="#F97316"/>
+  <circle cx="88" cy="108" r="6" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,32 @@
+{
+  "name": "mendwell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mendwell - repair shop management system (ticket tracking, quotation approval, parts inventory) built as microservices",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup:env": "node scripts/setup-env.mjs",
+    "build:packages": "pnpm --filter \"./packages/*\" build",
+    "dev": "pnpm build:packages && pnpm -r --parallel --filter \"./packages/*\" --filter \"./services/*\" --filter @mendwell/web dev",
+    "dev:services": "pnpm build:packages && pnpm -r --parallel --filter \"./packages/*\" --filter \"./services/*\" dev",
+    "dev:web": "pnpm --filter @mendwell/web dev",
+    "build": "pnpm -r build",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm -r --if-present --filter \"./services/*\" db:generate",
+    "db:migrate": "pnpm -r --if-present --filter \"./services/*\" db:migrate",
+    "db:push": "pnpm -r --if-present --filter \"./services/*\" db:push",
+    "db:seed": "pnpm -r --if-present --filter \"./services/*\" db:seed"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "typescript": "^5.9.0"
+  }
+}

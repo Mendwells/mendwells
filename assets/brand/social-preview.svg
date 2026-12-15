@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F2A43"/>
+      <stop offset="1" stop-color="#0A1B2C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="1130" cy="90" r="220" fill="#14B8A6" opacity="0.08"/>
+  <circle cx="1220" cy="560" r="160" fill="#F97316" opacity="0.08"/>
+  <g transform="translate(110 176) scale(2.4)">
+    <rect width="128" height="128" rx="28" fill="#17406A"/>
+    <g transform="rotate(45 64 52)">
+    <rect x="58" y="42" width="12" height="50" rx="6" fill="#FFFFFF"/>
+    <circle cx="64" cy="36" r="17" fill="#FFFFFF"/>
+    <rect x="57.5" y="14" width="13" height="19" fill="#17406A"/>
+  </g>
+  <path d="M40 108 H88" stroke="#14B8A6" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="40" cy="108" r="6" fill="#14B8A6"/>
+  <circle cx="64" cy="108" r="6" fill="#F97316"/>
+  <circle cx="88" cy="108" r="6" fill="#FFFFFF"/>
+  </g>
+  <text x="470" y="300" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="120" font-weight="700" fill="#FFFFFF" letter-spacing="-3">Mend<tspan fill="#F97316">well</tspan></text>
+  <text x="474" y="372" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="31" fill="#B8C7D6">Repair shop management, tracked end to end.</text>
+  <g font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="600">
+    <rect x="474" y="430" width="196" height="52" rx="26" fill="#FFFFFF" fill-opacity="0.10"/>
+    <text x="572" y="465" text-anchor="middle" fill="#FFFFFF">QR tracking</text>
+    <rect x="690" y="430" width="196" height="52" rx="26" fill="#FFFFFF" fill-opacity="0.10"/>
+    <text x="788" y="465" text-anchor="middle" fill="#FFFFFF">Quotations</text>
+    <rect x="906" y="430" width="196" height="52" rx="26" fill="#FFFFFF" fill-opacity="0.10"/>
+    <text x="1004" y="465" text-anchor="middle" fill="#FFFFFF">Inventory</text>
+  </g>
+</svg>

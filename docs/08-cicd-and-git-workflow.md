@@ -1,0 +1,85 @@
+# 08 · CI/CD และ Git Workflow
+
+## 1. Branching: GitHub Flow
+
+- `main` = พร้อม deploy เสมอ, ได้รับโค้ดผ่าน PR เท่านั้น, **Squash merge** (ประวัติเป็นเส้นตรง 1 PR = 1 commit)
+- แตก branch จาก `main`: `<type>/<issue-no>-<short-desc>` เช่น `feat/12-ticket-state-machine`, `fix/31-stock-race`, `docs/5-api-design`
+- type ใช้ชุดเดียวกับ commit: `feat` `fix` `docs` `refactor` `test` `chore` `ci`
+- ลบ branch หลัง merge (ตั้ง auto-delete ใน repo settings)
+
+## 2. Conventional Commits
+
+รูปแบบ: `type(scope): สรุปสั้น ภาษาอังกฤษ ตัวพิมพ์เล็ก ไม่ลงท้ายจุด`
+
+```text
+feat(repair): enforce status transitions via state machine
+fix(inventory): prevent negative stock on concurrent approvals
+docs(api): add approval saga sequence diagram
+```
+
+`scope` = ชื่อ service/package/module (`gateway`, `identity`, `customer`, `repair`, `inventory`, `media`, `web`, `contracts`, `service-kit`, `saga`, `ci`, `docker`, …)  
+เมื่อ squash merge **ชื่อ PR จะกลายเป็นข้อความ commit** → workflow `pr-title.yml` ตรวจชื่อ PR ให้ตรงรูปแบบนี้
+
+## 3. Pull Request
+
+1. เปิดเป็น **Draft** ได้ตั้งแต่เริ่ม; กด Ready เมื่อพร้อมรีวิว
+2. กรอก template (อะไรเปลี่ยน/ทำไม/ทดสอบอย่างไร/ลิงก์ issue `Closes #n`)
+3. CI ต้องเขียวทั้งหมด + อย่างน้อย 1 approval จากคนที่ไม่ใช่ผู้เขียน
+4. ผู้เขียนเป็นคนกด Squash merge เอง (หลังผ่านเงื่อนไข)
+
+## 4. CI — `.github/workflows/ci.yml`
+
+ทำงานเมื่อมี PR และเมื่อ push เข้า `main` (ยกเลิกรันเก่าอัตโนมัติถ้ามี push ใหม่)
+
+| Job | ทำอะไร | ล้มเมื่อ |
+| --- | --- | --- |
+| `quality` | `pnpm lint` (Biome) → `pnpm build` (contracts → service-kit → services → web) → `pnpm typecheck` | โค้ดไม่ตามมาตรฐาน / type ผิด / build พัง |
+| `test-service` (**matrix 6 ตัว**: gateway, identity, customer, repair, inventory, media) | เปิด Postgres 17 เป็น service container → สร้าง DB `mendwell_<service>_test` → build `contracts` + `service-kit` → รัน migration ของ service นั้น (ถ้ามีโฟลเดอร์ `drizzle/`) → `pnpm --filter @mendwell/<service> test` | test แดง |
+| `docker-build` (**matrix 6 ตัว**) | build image ด้วย `docker/service.Dockerfile` (`SERVICE=<name>`) แบบไม่ push | Dockerfile พัง / dependency ขาด |
+| `compose-validate` | `docker compose config` กันไฟล์ compose พิมพ์ผิด | YAML/anchor ผิด |
+
+> ใช้ `fail-fast: false` เพื่อให้เห็นว่า service ไหนแดงบ้างพร้อมกัน  
+> `vitest run --passWithNoTests` ทำให้ผ่านได้ตอนยังไม่มี test — **เมื่อ service ใดมี test จริงแล้ว ให้ลบ flag นี้ใน script ของ service นั้น** เพื่อไม่ให้ CI เขียวหลอกถ้า test หาย
+
+## 5. Workflows อื่นๆ
+
+| ไฟล์ | หน้าที่ |
+| --- | --- |
+| `pr-title.yml` | ตรวจชื่อ PR ตาม Conventional Commits |
+| `cd.yml` | หลัง CI บน `main` ผ่าน → build + push Docker image **ของทุก service (matrix)** ไป **GHCR** → (ถ้าเปิด) เรียก deploy hook ต่อ service |
+| `dependabot.yml` | อัปเดต dependency (npm รายสัปดาห์แบบ group, GitHub Actions + Docker รายเดือน) |
+
+### CD — `cd.yml` ทำงานอย่างไร
+
+1. ทริกเกอร์ด้วย `workflow_run` ของ CI (เฉพาะ branch `main` และ conclusion = success)
+2. Login GHCR ด้วย `GITHUB_TOKEN` (ไม่ต้องสร้าง secret เอง)
+3. Matrix ต่อ service: tag `sha-<commit>` และ `latest` → `ghcr.io/<org>/<repo>/<service>`
+4. **Deploy job ปิดอยู่เป็นค่าเริ่มต้น** — จะรันเมื่อมี Repository variable `DEPLOY_ENABLED=true` และมี secret hook ต่อ service (`DEPLOY_HOOK_GATEWAY`, `DEPLOY_HOOK_IDENTITY`, …) ผูกกับ Environment `production`; service ที่ไม่มี hook จะถูกข้าม
+5. **Web** ไม่ผ่าน Actions — เชื่อม repo กับ Vercel โดยตรง (preview ทุก PR, production จาก `main`) แล้วตั้ง `API_URL` ชี้ไปที่ gateway
+
+> **ค่าใช้จ่าย:** deploy ครบ 6 service + Postgres บน PaaS ฟรีมักไม่พอ — ทางที่ไม่เสียเงิน คือ demo ในเครื่องด้วย `docker compose --profile full up` (ดู [02 §10](02-architecture.md))
+
+### Secrets / Variables ที่ต้องตั้งเอง (ทำตอน Sprint 5–6)
+
+| ชื่อ | ชนิด | ที่ตั้ง | ใช้ทำอะไร |
+| --- | --- | --- | --- |
+| `DEPLOY_ENABLED` | Variable | Repo → Settings → Variables | เปิด deploy job |
+| `DEPLOY_HOOK_<SERVICE>` | Secret | Environment `production` | URL ที่ PaaS ให้ไว้เรียก deploy ของ service นั้น |
+| `JWT_SECRET`, `INTERNAL_JWT_SECRET`, `DATABASE_URL`, `S3_*` | — | ตั้งใน **PaaS** ไม่ใช่ GitHub | runtime config ของแต่ละ service (`JWT_SECRET` ใช้ที่ gateway+identity; `INTERNAL_JWT_SECRET` ใช้ทุกตัว) |
+
+## 6. Branch protection / Ruleset (ตั้งมือใน GitHub — ทำตามขั้นตอนใน [10](10-github-org-setup.md))
+
+ตั้งกฎกับ `main`:
+
+- Require a pull request before merging (1 approval, dismiss stale approvals, require review from Code Owners)
+- Require status checks: `quality`, `test-service (...)` ทั้ง 6 ตัว, `docker-build (...)` ทั้ง 6 ตัว, `compose-validate`, `PR title` (ชื่อ check ของ matrix ดูจากแท็บ Checks ของ PR แรกที่รัน แล้วเลือกให้ครบ)
+- Require branches to be up to date before merging
+- Require linear history · Block force pushes · Block deletions
+
+## 7. Release
+
+Semantic Versioning, เริ่ม `v0.x` ระหว่างพัฒนา, ติด `v1.0.0` ตอน M3 — สร้างด้วย GitHub Releases (Generate release notes จาก PR ที่ merge)
+
+## 8. Local pre-commit (ทางเลือก ทำใน Sprint 0)
+
+เพิ่ม Husky + lint-staged ให้รัน `biome check --write` กับไฟล์ที่ staged และ commitlint ตรวจ commit message — ยังไม่ใส่ใน scaffold เพื่อไม่ให้บังคับเครื่องของทุกคนก่อนตกลงกัน

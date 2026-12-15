@@ -1,0 +1,84 @@
+name: CD
+
+# Runs only after the CI workflow succeeded on main.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publish-images:
+    name: publish-image (${{ matrix.service }})
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [gateway, identity, customer, repair, inventory, media]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image metadata (lower-cases the repository name)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/${{ matrix.service }}
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/service.Dockerfile
+          build-args: |
+            SERVICE=${{ matrix.service }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  deploy:
+    name: deploy (${{ matrix.service }})
+    needs: publish-images
+    # Disabled until the team sets the repository variable DEPLOY_ENABLED=true (see docs/08)
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { service: gateway, hook: DEPLOY_HOOK_GATEWAY }
+          - { service: identity, hook: DEPLOY_HOOK_IDENTITY }
+          - { service: customer, hook: DEPLOY_HOOK_CUSTOMER }
+          - { service: repair, hook: DEPLOY_HOOK_REPAIR }
+          - { service: inventory, hook: DEPLOY_HOOK_INVENTORY }
+          - { service: media, hook: DEPLOY_HOOK_MEDIA }
+    steps:
+      - name: Trigger deploy hook
+        env:
+          HOOKS: ${{ toJSON(secrets) }}
+          HOOK_NAME: ${{ matrix.hook }}
+        run: |
+          url=$(echo "$HOOKS" | jq -r --arg k "$HOOK_NAME" '.[$k] // empty')
+          if [ -z "$url" ]; then
+            echo "Secret $HOOK_NAME is not set - skipping ${{ matrix.service }}"
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$url"

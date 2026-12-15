@@ -1,0 +1,33 @@
+{
+  "name": "@mendwell/gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Single public entry point: auth check, routing, rate limit, composition",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "tsx watch --env-file=.env --include \"../../packages/*/dist/**\" src/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "@hono/zod-openapi": "^1.0.0",
+    "@mendwell/contracts": "workspace:*",
+    "@mendwell/service-kit": "workspace:*",
+    "hono": "^4.9.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

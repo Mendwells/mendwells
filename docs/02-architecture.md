@@ -1,0 +1,186 @@
+# 02 · Architecture
+
+Mendwell เป็น **microservices ที่เก็บใน repo เดียว** (monorepo ของหลาย service) — เหตุผลและข้อแลกเปลี่ยนอยู่ที่ [ADR-0009](adr/0009-microservices-boundaries.md)
+
+## 1. Tech Stack
+
+| Layer | เทคโนโลยี | สถานะ | หมายเหตุ |
+|-------|-----------|-------|----------|
+| Frontend | **Next.js (App Router) + TypeScript** + Tailwind CSS | 🔒 ล็อก | `apps/web` |
+| Backend (ทุก service) | **Hono + TypeScript** | 🔒 ล็อก | รันบน Node.js ด้วย `@hono/node-server` |
+| Database | PostgreSQL 17 — **หนึ่ง database ต่อหนึ่ง service** | ปรับ | ([ADR-0010](adr/0010-database-per-service.md)) |
+| ORM | Drizzle ORM + drizzle-kit | คงไว้ | migration ของแต่ละ service อยู่ใน `services/<name>/drizzle/` |
+| Validation / API docs | Zod + `@hono/zod-openapi` + Scalar | ปรับ | แต่ละ service มี `/docs` ของตัวเอง |
+| Auth | `hono/jwt` + `@node-rs/argon2` | เพิ่ม | session cookie (ผู้ใช้ ↔ gateway) + internal JWT (service ↔ service) |
+| Lint/Format | Biome | เพิ่ม | [ADR-0005](adr/0005-biome.md) |
+| Testing | Vitest, Playwright | ปรับ | [07](07-testing-strategy.md) |
+| Package manager | pnpm workspaces | เพิ่ม | [ADR-0001](adr/0001-monorepo-pnpm.md) |
+| File storage | S3-compatible (MinIO ตอน dev) | เพิ่ม | [ADR-0007](adr/0007-attachment-storage.md) |
+| DevOps | Docker, Compose, GitHub Actions, GHCR | คงไว้+เพิ่ม | [08](08-cicd-and-git-workflow.md) |
+
+**ข้อเสนอฝั่ง UI (ยังไม่ล็อก — ตัดสินใจตอนเริ่ม Sprint 1):** shadcn/ui, TanStack Query, react-hook-form + `@hookform/resolvers/zod`
+
+## 2. ภาพรวมระบบ
+
+```mermaid
+flowchart LR
+  C([Customer<br/>มือถือ]) -->|สแกน QR /track/token| W
+  S([Staff / Technician / Admin]) --> W
+  W[Next.js web<br/>apps/web] -->|/api/* rewrite| G
+
+  subgraph Backend
+    G[gateway :3001<br/>auth · routing · rate limit · composition]
+    G --> ID[identity :3101]
+    G --> CU[customer :3102]
+    G --> RE[repair :3103]
+    G --> IN[inventory :3104]
+    G --> ME[media :3105]
+    RE -->|ลูกค้า/อุปกรณ์| CU
+    RE -->|ราคา/ตัดสต็อก| IN
+  end
+
+  ID --> D1[(identity DB)]
+  CU --> D2[(customer DB)]
+  RE --> D3[(repair DB)]
+  IN --> D4[(inventory DB)]
+  ME --> D5[(media DB)]
+  ME --> S3[(S3 / MinIO)]
+```
+
+ลูกศรทุกเส้นเป็น HTTP/JSON แบบ synchronous ([ADR-0009](adr/0009-microservices-boundaries.md): ไม่มี message broker ใน MVP) และ **ไม่มีวงจร** (ไม่มี service ที่เรียกกลับขึ้นไปหา service ที่เรียกตัวเอง)
+
+## 3. Services
+
+| Service | พอร์ต dev | รับผิดชอบ | เจ้าของข้อมูล | เรียก service อื่น | Owner |
+|---------|:--------:|-----------|----------------|---------------------|-------|
+| **gateway** | 3001 | จุดเข้าเดียวจากภายนอก: ตรวจ session cookie, ออก internal JWT, route ไป service, rate limit, **ประกอบข้อมูลข้าม service** (history, public portal) | — (ไม่มี DB) | ทุก service | KumPong |
+| **identity** | 3101 | ผู้ใช้ (STAFF/TECHNICIAN/ADMIN), login/logout, ออก session JWT | users | — | KumPong |
+| **customer** | 3102 | ลูกค้า, อุปกรณ์, ค้นด้วยเบอร์/ทะเบียน/Serial | customers, devices | — | qonnow |
+| **repair** | 3103 | **ใบรับซ่อม + state machine + ใบเสนอราคา + saga การอนุมัติ + public portal API** | repair_tickets, status logs, quotations, items | customer, inventory | KumPong |
+| **inventory** | 3104 | อะไหล่, stock ledger, **ตัดสต็อกแบบ idempotent** | parts, stock_movements, stock_deductions | — | qonnow |
+| **media** | 3105 | รูปถ่ายงานซ่อม: อัปโหลด, เก็บ S3, presigned URL | attachments (metadata) | — | SaBo4K |
+
+**ทำไมเส้นแบ่งอยู่ตรงนี้:** ticket กับ quotation ผูกกันด้วย state machine (สถานะ ticket ขึ้นกับสถานะใบเสนอราคา) จึงอยู่ **service เดียวกัน** (`repair`) เพื่อให้การเปลี่ยนสถานะเป็น ACID transaction ในตัวเอง ส่วนสต็อกเป็นข้อมูลที่ถูกใช้โดยหลายเรื่อง (ใบเสนอราคา, การรับของเข้า) จึงแยกเป็นของตัวเอง — ข้อแลกเปลี่ยนคือขั้น "อนุมัติ → ตัดสต็อก" ข้าม service ต้องใช้ saga ([04 §5](04-api-design.md))
+
+**media เป็น optional:** ถ้าเวลาไม่พอ ตัดทั้ง service ได้โดยไม่กระทบ flow หลัก (portal แสดงโดยไม่มีรูป)
+
+## 4. Repository Layout
+
+```text
+mendwell/
+├── apps/web/                    # Next.js (staff dashboard + public portal)
+│   └── src/app/{(staff),(public)/track/[token]}
+├── services/
+│   ├── gateway/                 # src/{middlewares,routes}
+│   ├── identity/                # src/{db,modules/{auth,users}}
+│   ├── customer/                # src/{db,modules/{customers,devices,search}}
+│   ├── repair/                  # src/{db,modules/{tickets,quotations,approval,public},clients,jobs,lib}
+│   ├── inventory/               # src/{db,modules/{parts,stock,deductions}}
+│   └── media/                   # src/{db,modules/attachments,lib}
+├── packages/
+│   ├── contracts/               # Zod schemas, enums, state machine, error codes (ใช้ร่วม web + ทุก service)
+│   └── service-kit/             # โค้ดที่ทุก service ใช้ซ้ำ: app factory, env, errors, internal-auth, service client
+├── docker/                      # service.Dockerfile (ตัวเดียวทุก service), postgres/init.sql
+├── docs/ · assets/ · scripts/ · .github/
+```
+
+โครงภายในทุก service เหมือนกัน (เรียนรู้ครั้งเดียวใช้ได้ทุกที่):
+
+```text
+services/<name>/
+├── src/
+│   ├── index.ts        # start server เท่านั้น
+│   ├── app.ts          # ประกอบ Hono app — export app (เทสต์ด้วย app.request())
+│   ├── env.ts          # parse env ด้วย Zod ตอน boot
+│   ├── db/             # index.ts · schema.ts · seed.ts   (เฉพาะ service ที่มี DB)
+│   └── modules/<m>/    # <m>.route.ts · <m>.schema.ts · <m>.service.ts
+├── tests/              # integration tests
+├── drizzle/            # migration ที่ generate แล้ว (commit)
+├── drizzle.config.ts · tsup.config.ts · vitest.config.ts · .env.example
+```
+
+## 5. Layering ภายใน service
+
+```text
+route (.route.ts)      แปลง HTTP ↔ ฟังก์ชัน: validate ด้วย Zod, ตรวจ role, เรียก service, ตอบ JSON
+   ▼
+service (.service.ts)  business logic + Drizzle transaction  ← ที่เดียวที่ "ตัดสินใจ"
+   ▼
+db (Drizzle) / clients  query ของตัวเอง หรือเรียก service อื่นผ่าน typed client
+```
+
+กฎ:
+1. **route ห้ามมี business logic**
+2. **service รับ/คืนข้อมูลธรรมดา** ไม่รู้จัก `Context` ของ Hono → เทสต์ได้โดยไม่ต้องยิง HTTP
+3. กฎที่เป็นฟังก์ชันบริสุทธิ์ (state machine, คิดเงิน) แยกเป็น pure function — state machine อยู่ใน `packages/contracts` เพื่อให้ web ใช้ซ่อน/โชว์ปุ่มตามสถานะได้ด้วย
+4. **ทุกการเขียนที่แตะหลายตารางใน service เดียว ต้องอยู่ใน `db.transaction()`** — ข้าม service ห้ามคิดว่ามี transaction (ใช้ saga)
+5. **ห้าม query DB ของ service อื่น และห้ามมี foreign key ข้าม service** — เรียกผ่าน API เท่านั้น
+6. การเรียก service อื่นต้องผ่าน `service-client` (timeout, retry เฉพาะ idempotent, ส่งต่อ `X-Request-Id`, แปลง error)
+7. ตรวจ env ด้วย Zod ตอน boot ถ้าผิดให้ crash ทันที
+
+## 6. Gateway และความปลอดภัยระหว่าง service
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant G as gateway
+  participant S as repair (ตัวอย่าง)
+  B->>G: GET /api/v1/tickets (cookie mw_session)
+  G->>G: verify session JWT (JWT_SECRET) → userId, role
+  G->>G: ออก internal JWT อายุ 60 วินาที (INTERNAL_JWT_SECRET)<br/>claims: iss=gateway, sub, role, rid
+  G->>S: GET /tickets + Authorization: Bearer <internal> + X-Request-Id
+  S->>S: internalAuth() verify → ตรวจ role ตามกติกาของ route
+  S-->>G: 200 JSON
+  G-->>B: 200 JSON
+```
+
+- Service ภายใน **ไม่ควรเปิดสู่สาธารณะ** (ใน compose ไม่ publish port; ถ้า PaaS ไม่มี private network ก็ยังปลอดภัยพอด้วย internal JWT แต่ควรจำกัดการเข้าถึงเพิ่ม)
+- การเรียกระหว่าง service (เช่น repair → inventory) ใช้ internal JWT ที่ service นั้นเซ็นเอง (`iss=repair`, `role=SYSTEM`)
+- Route `/public/*` ไม่มี session — gateway ใส่ `sub=public` และ service ตรวจ `public_token` เอง
+- ใช้ HS256 + secret ร่วมกันใน MVP; ทางเลือกในอนาคต: คีย์คู่ (ES256) ให้ identity เซ็น gateway ตรวจด้วย public key ([ADR-0009](adr/0009-microservices-boundaries.md))
+
+## 7. ความทนทานต่อความล้มเหลว (Failure modes)
+
+| ถ้าตัวนี้ล่ม | ผลต่อผู้ใช้ | พฤติกรรมที่ต้องการ |
+|--------------|-------------|---------------------|
+| identity | ล็อกอินใหม่ไม่ได้ | คนที่ล็อกอินอยู่ใช้ต่อได้ (gateway verify cookie เอง) |
+| customer | สร้าง ticket ใหม่/ค้นลูกค้าไม่ได้ | ticket เดิมดูได้ปกติ (ข้อมูลลูกค้าถูก snapshot ไว้ใน ticket) · ตอบ `503 UPSTREAM_UNAVAILABLE` |
+| inventory | ทำ/ส่งใบเสนอราคาไม่ได้, อนุมัติค้าง | ใบอยู่สถานะ `APPROVING` แล้ว reconciler ทำต่อเมื่อ inventory กลับมา · portal แสดง "กำลังดำเนินการ" |
+| media | ไม่เห็นรูป | portal/หน้า staff แสดงต่อโดยไม่มีรูป (degrade gracefully) |
+| repair | ใช้งานหลักไม่ได้ | health check ที่ gateway ชัดเจน, ตอบ `503` |
+
+ทุกการเรียกข้าม service ต้องมี timeout (ค่าเริ่มต้น 3 วินาที) และ retry เฉพาะคำสั่งที่ idempotent
+
+## 8. Frontend และการเชื่อม API
+
+- **Same-origin proxy:** `next.config.ts` ใช้ `rewrites()` ส่ง `/api/*` → `API_URL` (gateway) ทำให้ cookie เป็นของโดเมน web โดเมนเดียว ไม่ต้องตั้ง CORS/`SameSite=None`
+- Web รู้จักแค่ gateway — **ไม่รู้ว่ามีกี่ service**
+- **Portal (`/track/[token]`)** ใช้ Server Component ดึงข้อมูลตอนโหลด + Client Component สำหรับ polling/ปุ่มอนุมัติ
+- **Dashboard** เป็น client-heavy; ป้องกันด้วย middleware ที่เช็ค cookie
+- **Type-safe contract:** ทุก request/response ที่ web เรียกนิยามด้วย Zod ใน `packages/contracts` ([ADR-0002](adr/0002-api-contract.md))
+
+## 9. Conventions ร่วม
+
+| เรื่อง | ข้อตกลง |
+|--------|---------|
+| Error envelope | `{ "error": { "code": "INVALID_TRANSITION", "message": "...", "details": {} } }` — service ทุกตัวใช้ตัวเดียวกันจาก `service-kit` ([04 §7](04-api-design.md)) |
+| Correlation | ทุก request มี `X-Request-Id` (gateway สร้าง, ส่งต่อทุก hop, ใส่ใน log ทุกบรรทัด) |
+| Health | `GET /health` ทุก service (`{status, db}`) — gateway รวมสถานะทุก service ที่ `GET /health/all` |
+| ID | `uuid` (`defaultRandom()`); ลูกค้าเห็นเฉพาะ `ticket_code` และ `public_token` |
+| เงิน | `numeric(12,2)` ใน DB, คำนวณเป็นสตางค์ในโค้ด ([ADR-0006](adr/0006-money-handling.md)) |
+| เวลา | `timestamptz`, ส่งออกเป็น ISO-8601 UTC |
+| Naming | ไฟล์ `kebab-case`/`<module>.<role>.ts`, DB `snake_case`, TS `camelCase`, enum `SCREAMING_SNAKE_CASE` |
+| Internal API | path ขึ้นต้น `/internal/*` — ใช้ได้เฉพาะเมื่อ internal JWT มี `iss` เป็น service ที่ได้รับอนุญาต; **ห้ามเปิดผ่าน gateway** |
+| Logging | `hono/logger` + request-id; ห้าม log password/token/PII |
+| ภาษา | โค้ด/คอมเมนต์/commit เป็นอังกฤษ; เอกสารภายในเป็นไทย; ข้อความบน UI เป็นไทย |
+
+## 10. Deployment (เป้าหมายพอร์ต)
+
+| ส่วน | ตัวเลือกที่แนะนำ | หมายเหตุ |
+|------|------------------|----------|
+| Web | Vercel (Git integration) | ไม่ต้องมี step ใน GitHub Actions |
+| Services ×6 | Docker image จาก GHCR → PaaS ที่รับ container (Render / Railway / Fly.io) | CD ยิง deploy hook ต่อ service ([08](08-cicd-and-git-workflow.md)) |
+| DB | Managed Postgres — 5 database (หรือ 5 schema ถ้าผู้ให้บริการจำกัดจำนวน database) | `drizzle-kit migrate` ต่อ service ตอน deploy |
+| Storage | S3-compatible (Cloudflare R2 / S3) | |
+
+> **คำเตือนเรื่องต้นทุน:** 6 service = 6 container ที่ต้อง deploy และดูแล แพ็กเกจฟรีของแต่ละเจ้าเปลี่ยนบ่อยและอาจรับไม่ครบ ให้เช็คเงื่อนไขล่าสุดตอน Sprint 5 (ไม่ได้ตรวจสอบในเอกสารนี้) — ทางสำรองสำหรับพอร์ตคือ demo ในเครื่องด้วย `docker compose --profile full up` + วิดีโอ/GIF

@@ -1,0 +1,37 @@
+name: Bug report
+description: พบสิ่งที่ทำงานผิดจากที่ควรเป็น
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: ขั้นตอนทำซ้ำ
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ที่ควรเป็น
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: ที่เกิดขึ้นจริง (แนบภาพ/log)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: ส่วนที่เกี่ยวข้อง
+      options: ["api", "web", "db", "infra", "ไม่แน่ใจ"]
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: local / CI / production · browser/OS

@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint (Biome)
+        run: pnpm lint
+      - name: Build (contracts -> service-kit -> services -> web)
+        run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Typecheck
+        run: pnpm typecheck
+
+  test-service:
+    name: test-service (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [gateway, identity, customer, repair, inventory, media]
+    # One throwaway Postgres per matrix job. Services never share a database, even in CI.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mendwell
+          POSTGRES_PASSWORD: mendwell
+          POSTGRES_DB: mendwell_${{ matrix.service }}_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mendwell"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://mendwell:mendwell@localhost:5432/mendwell_${{ matrix.service }}_test
+      TEST_DATABASE_URL: postgres://mendwell:mendwell@localhost:5432/mendwell_${{ matrix.service }}_test
+      JWT_SECRET: ci-only-session-secret
+      INTERNAL_JWT_SECRET: ci-only-internal-secret
+      VAT_RATE: "0.07"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build contracts and service-kit
+        run: pnpm --filter @mendwell/contracts --filter @mendwell/service-kit build
+      - name: Apply migrations
+        if: ${{ hashFiles(format('services/{0}/drizzle/**', matrix.service)) != '' }}
+        run: pnpm --filter @mendwell/${{ matrix.service }} db:migrate
+      - name: Run tests
+        run: pnpm --filter @mendwell/${{ matrix.service }} test
+
+  docker-build:
+    name: docker-build (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [gateway, identity, customer, repair, inventory, media]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build ${{ matrix.service }} image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/service.Dockerfile
+          build-args: |
+            SERVICE=${{ matrix.service }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  compose-validate:
+    name: compose-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.yml
+        run: |
+          cp .env.example .env
+          docker compose --profile full config --quiet

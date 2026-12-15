@@ -1,0 +1,151 @@
+name: mendwell
+
+# Shared settings for the application services (profile "full")
+x-service: &service
+  restart: unless-stopped
+  profiles: ["full"]
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+x-service-env: &service-env
+  NODE_ENV: production
+  INTERNAL_JWT_SECRET: ${INTERNAL_JWT_SECRET:-dev-internal-secret-change-me}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mendwell}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mendwell}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs only when the volume is created for the first time (creates one database per service)
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mendwell}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  adminer:
+    image: adminer:latest
+    restart: unless-stopped
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  # S3-compatible storage for repair photos (media service, Sprint 5):
+  #   docker compose --profile storage up -d
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    profiles: ["storage"]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-mendwell}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mendwell-dev-secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  # ---- Application services: docker compose --profile full up --build ----
+  # Only the gateway publishes a port to the host; services talk to each other on the compose network.
+  gateway:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args: { SERVICE: gateway }
+    environment:
+      <<: *service-env
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+      IDENTITY_SERVICE_URL: http://identity:3000
+      CUSTOMER_SERVICE_URL: http://customer:3000
+      REPAIR_SERVICE_URL: http://repair:3000
+      INVENTORY_SERVICE_URL: http://inventory:3000
+      MEDIA_SERVICE_URL: http://media:3000
+    ports:
+      - "3001:3000"
+
+  identity:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args: { SERVICE: identity }
+    environment:
+      <<: *service-env
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-mendwell}:${POSTGRES_PASSWORD:-mendwell}@postgres:5432/mendwell_identity
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+      JWT_EXPIRES_IN: 8h
+
+  customer:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args: { SERVICE: customer }
+    environment:
+      <<: *service-env
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-mendwell}:${POSTGRES_PASSWORD:-mendwell}@postgres:5432/mendwell_customer
+
+  repair:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args: { SERVICE: repair }
+    environment:
+      <<: *service-env
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-mendwell}:${POSTGRES_PASSWORD:-mendwell}@postgres:5432/mendwell_repair
+      CUSTOMER_SERVICE_URL: http://customer:3000
+      INVENTORY_SERVICE_URL: http://inventory:3000
+      WEB_URL: http://localhost:3000
+      VAT_RATE: "0.07"
+      APPROVAL_RECONCILE_INTERVAL_SECONDS: 30
+      APPROVAL_STUCK_AFTER_SECONDS: 60
+
+  inventory:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args: { SERVICE: inventory }
+    environment:
+      <<: *service-env
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-mendwell}:${POSTGRES_PASSWORD:-mendwell}@postgres:5432/mendwell_inventory
+
+  media:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args: { SERVICE: media }
+    environment:
+      <<: *service-env
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-mendwell}:${POSTGRES_PASSWORD:-mendwell}@postgres:5432/mendwell_media
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: mendwell-attachments
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-mendwell}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-mendwell-dev-secret}
+
+volumes:
+  pgdata:
+  miniodata:
