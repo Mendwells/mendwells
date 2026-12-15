@@ -2,7 +2,7 @@
 # One Dockerfile for every service. Build context = repository root:
 #   docker build -f docker/service.Dockerfile --build-arg SERVICE=repair -t mendwell-repair .
 
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 RUN corepack enable
@@ -20,7 +20,7 @@ RUN pnpm --filter "@mendwell/${SERVICE}..." build
 RUN pnpm --filter "@mendwell/${SERVICE}" deploy --prod --legacy /out
 
 # ---- runtime ----
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /out ./
