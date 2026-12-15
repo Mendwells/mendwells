@@ -50,14 +50,14 @@ flowchart LR
   RE --> IN
 ```
 
-| Service | Owns | Dev port |
-| --- | --- | --- |
-| `gateway` | session check, routing, rate limit, response composition | 3001 |
-| `identity` | users, login, JWT | 3101 |
-| `customer` | customers, devices | 3102 |
-| `repair` | tickets, state machine, quotations, approval saga | 3103 |
-| `inventory` | parts, stock ledger, idempotent deductions | 3104 |
-| `media` | photo attachments (optional) | 3105 |
+| Service     | Owns                                                     | Dev port |
+| ----------- | -------------------------------------------------------- | -------- |
+| `gateway`   | session check, routing, rate limit, response composition | 3001     |
+| `identity`  | users, login, JWT                                        | 3101     |
+| `customer`  | customers, devices                                       | 3102     |
+| `repair`    | tickets, state machine, quotations, approval saga        | 3103     |
+| `inventory` | parts, stock ledger, idempotent deductions               | 3104     |
+| `media`     | photo attachments (optional)                             | 3105     |
 
 Details: [Architecture](docs/02-architecture.md) · [Database](docs/03-database.md) · [API & saga](docs/04-api-design.md)
 
@@ -73,13 +73,13 @@ Details: [Architecture](docs/02-architecture.md) · [Database](docs/03-database.
 
 ## Tech stack
 
-| Layer   | Technology                                                                |
-| ------- | ------------------------------------------------------------------------- |
-| Web     | Next.js (App Router), TypeScript, Tailwind CSS                            |
-| Services| Hono, `@hono/zod-openapi` (OpenAPI 3.1 + Scalar docs per service), TypeScript |
-| Data    | PostgreSQL 17 (one database per service), Drizzle ORM                     |
-| Quality | Vitest, Playwright, Biome                                                 |
-| DevOps  | pnpm workspaces, Docker / Compose, GitHub Actions, GHCR                   |
+| Layer    | Technology                                                                    |
+| -------- | ----------------------------------------------------------------------------- |
+| Web      | Next.js (App Router), TypeScript, Tailwind CSS                                |
+| Services | Hono, `@hono/zod-openapi` (OpenAPI 3.1 + Scalar docs per service), TypeScript |
+| Data     | PostgreSQL 17 (one database per service), Drizzle ORM                         |
+| Quality  | Vitest, Playwright, Biome                                                     |
+| DevOps   | pnpm workspaces, Docker / Compose, GitHub Actions, GHCR                       |
 
 ## Getting started
 
@@ -97,14 +97,14 @@ pnpm db:seed        # demo data
 pnpm dev            # packages + all services + web (:3000)
 ```
 
-| Command | What it does |
-| --- | --- |
-| `pnpm lint` / `pnpm format` | Biome check / auto-fix |
-| `pnpm typecheck` | `tsc --noEmit` in every package |
-| `pnpm test` | Vitest in every service (needs Postgres, see [testing](docs/07-testing-strategy.md)) |
-| `pnpm build` | Build contracts → service-kit → services → web |
-| `pnpm dev:services` / `pnpm dev:web` | Run only the backend / only the web app |
-| `docker compose --profile full up --build` | Whole system in containers (only the gateway is published) |
+| Command                                    | What it does                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `pnpm lint` / `pnpm format`                | Biome check / auto-fix                                                               |
+| `pnpm typecheck`                           | `tsc --noEmit` in every package                                                      |
+| `pnpm test`                                | Vitest in every service (needs Postgres, see [testing](docs/07-testing-strategy.md)) |
+| `pnpm build`                               | Build contracts → service-kit → services → web                                       |
+| `pnpm dev:services` / `pnpm dev:web`       | Run only the backend / only the web app                                              |
+| `docker compose --profile full up --build` | Whole system in containers (only the gateway is published)                           |
 
 Each service serves its own API docs at `/docs` (e.g. `http://localhost:3103/docs` for `repair`) when run with `pnpm dev`.
 
@@ -138,11 +138,11 @@ assets/brand           Logo and brand assets
 
 ## Team
 
-| Member            | GitHub                                 | Role                                                          |
-| ----------------- | -------------------------------------- | ------------------------------------------------------------- |
+| Member            | GitHub                                 | Role                                                              |
+| ----------------- | -------------------------------------- | ----------------------------------------------------------------- |
 | Ananyod Chaichana | [@KumPong](https://github.com/KumPong) | Project manager · system analyst · QA · gateway, identity, repair |
-| Bon               | [@qonnow](https://github.com/qonnow)   | Customer and inventory services                               |
-| North             | [@SaBo4K](https://github.com/SaBo4K)   | Media service, web shell, customer portal, printing           |
+| Bon               | [@qonnow](https://github.com/qonnow)   | Customer and inventory services                                   |
+| North             | [@SaBo4K](https://github.com/SaBo4K)   | Media service, web shell, customer portal, printing               |
 
 ## Development process
 

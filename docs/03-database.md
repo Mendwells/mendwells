@@ -41,17 +41,17 @@ flowchart LR
 
 ## 2. Enums
 
-| Enum | ค่า | อยู่ใน service |
-|------|-----|----------------|
-| `user_role` | `ADMIN`, `STAFF`, `TECHNICIAN` | identity |
-| `device_type` | `VEHICLE`, `COMPUTER`, `PHONE`, `OTHER` | customer |
-| `ticket_status` | `PENDING`, `DIAGNOSING`, `WAITING_APPROVAL`, `IN_PROGRESS`, `COMPLETED`, `DELIVERED`, `CANCELLED` | repair |
-| `quotation_kind` | `INITIAL`, `ADDITIONAL` | repair |
-| `quotation_status` | `DRAFT`, `SENT`, **`APPROVING`**, `APPROVED`, `REJECTED`, `SUPERSEDED` | repair |
-| `item_type` | `PART`, `LABOR` | repair |
-| `actor_type` | `STAFF`, `CUSTOMER`, `SYSTEM` | repair |
-| `stock_reason` | `RECEIVE`, `ISSUE_TO_TICKET`, `ADJUSTMENT`, `RETURN` | inventory |
-| `deduction_status` | `DEDUCTED`, `RELEASED` | inventory |
+| Enum               | ค่า                                                                                                | อยู่ใน service |
+| ------------------ | ------------------------------------------------------------------------------------------------- | ------------ |
+| `user_role`        | `ADMIN`, `STAFF`, `TECHNICIAN`                                                                    | identity     |
+| `device_type`      | `VEHICLE`, `COMPUTER`, `PHONE`, `OTHER`                                                           | customer     |
+| `ticket_status`    | `PENDING`, `DIAGNOSING`, `WAITING_APPROVAL`, `IN_PROGRESS`, `COMPLETED`, `DELIVERED`, `CANCELLED` | repair       |
+| `quotation_kind`   | `INITIAL`, `ADDITIONAL`                                                                           | repair       |
+| `quotation_status` | `DRAFT`, `SENT`, **`APPROVING`**, `APPROVED`, `REJECTED`, `SUPERSEDED`                            | repair       |
+| `item_type`        | `PART`, `LABOR`                                                                                   | repair       |
+| `actor_type`       | `STAFF`, `CUSTOMER`, `SYSTEM`                                                                     | repair       |
+| `stock_reason`     | `RECEIVE`, `ISSUE_TO_TICKET`, `ADJUSTMENT`, `RETURN`                                              | inventory    |
+| `deduction_status` | `DEDUCTED`, `RELEASED`                                                                            | inventory    |
 
 Enum ที่ service อื่นต้องรู้ (เช่น `ticket_status`, `user_role`) นิยามซ้ำเป็น Zod enum ใน `packages/contracts` — เป็น source ร่วม ไม่ใช่ตารางร่วม
 
@@ -62,136 +62,147 @@ Enum ที่ service อื่นต้องรู้ (เช่น `ticket_s
 ## 3. identity DB
 
 ### users
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| name | text NOT NULL | |
-| email | text NOT NULL **UNIQUE** | ตัวพิมพ์เล็ก |
-| password_hash | text NOT NULL | argon2 |
-| role | user_role NOT NULL | |
-| is_active | boolean default true | ปิดใช้งานแทนการลบ |
+
+| คอลัมน์         | ชนิด                      | หมายเหตุ         |
+| ------------- | ------------------------ | --------------- |
+| name          | text NOT NULL            |                 |
+| email         | text NOT NULL **UNIQUE** | ตัวพิมพ์เล็ก        |
+| password_hash | text NOT NULL            | argon2          |
+| role          | user_role NOT NULL       |                 |
+| is_active     | boolean default true     | ปิดใช้งานแทนการลบ |
 
 ---
 
 ## 4. customer DB
 
 ### customers
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| name | text NOT NULL | |
-| phone | text NOT NULL | ค่าที่พิมพ์ (แสดงผล) |
+
+| คอลัมน์            | ชนิด                      | หมายเหตุ                     |
+| ---------------- | ------------------------ | --------------------------- |
+| name             | text NOT NULL            |                             |
+| phone            | text NOT NULL            | ค่าที่พิมพ์ (แสดงผล)             |
 | phone_normalized | text NOT NULL **UNIQUE** | เหลือเฉพาะตัวเลข, `+66` → `0` |
-| line_id | text NULL | |
+| line_id          | text NULL                |                             |
 
 ### devices
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| customer_id | uuid FK → customers NOT NULL | (FK ภายใน DB เดียวกัน ✅) |
-| type | device_type NOT NULL | |
-| brand_model | text NOT NULL | |
-| identifier_no | text NOT NULL | ทะเบียน/Serial (ค่าที่พิมพ์) |
-| identifier_normalized | text NOT NULL | ตัวพิมพ์เล็ก ตัดช่องว่าง/ขีด — **INDEX** (ไม่ UNIQUE เพราะรถเปลี่ยนเจ้าของได้) |
-| notes | text NULL | |
+
+| คอลัมน์                 | ชนิด                          | หมายเหตุ                                                           |
+| --------------------- | ---------------------------- | ----------------------------------------------------------------- |
+| customer_id           | uuid FK → customers NOT NULL | (FK ภายใน DB เดียวกัน ✅)                                           |
+| type                  | device_type NOT NULL         |                                                                   |
+| brand_model           | text NOT NULL                |                                                                   |
+| identifier_no         | text NOT NULL                | ทะเบียน/Serial (ค่าที่พิมพ์)                                            |
+| identifier_normalized | text NOT NULL                | ตัวพิมพ์เล็ก ตัดช่องว่าง/ขีด — **INDEX** (ไม่ UNIQUE เพราะรถเปลี่ยนเจ้าของได้) |
+| notes                 | text NULL                    |                                                                   |
 
 ---
 
 ## 5. repair DB
 
 ### repair_tickets
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| ticket_code | text NOT NULL **UNIQUE** | `MW-yyMMdd-NNNN` (§8) |
-| public_token | text NOT NULL **UNIQUE** | สุ่ม ≥ 128 bit (§9) |
-| customer_id, device_id | uuid NOT NULL | soft ref → customer service |
-| customer_name, customer_phone | text NOT NULL | **snapshot** ตอนรับเครื่อง (portal/พิมพ์ใบโดยไม่ต้องเรียก customer) |
-| device_type, device_label, device_identifier | text NOT NULL | **snapshot** เช่น `Honda Click 125i` / `1กข 1234` |
-| created_by | uuid NOT NULL | soft ref → identity |
-| technician_id | uuid NULL | soft ref → identity |
-| technician_name | text NULL | snapshot ตอนมอบหมาย |
-| status | ticket_status NOT NULL default `PENDING` | **INDEX** |
-| issue_description | text NOT NULL | |
-| diagnosis_notes | text NULL | |
-| final_cost | numeric(12,2) NULL | ตั้งตอนปิดงาน (ค่าเริ่มต้น = ผลรวมใบ APPROVED) |
-| completed_at / delivered_at | timestamptz NULL | |
+
+| คอลัมน์                                        | ชนิด                                      | หมายเหตุ                                                     |
+| -------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------- |
+| ticket_code                                  | text NOT NULL **UNIQUE**                 | `MW-yyMMdd-NNNN` (§8)                                       |
+| public_token                                 | text NOT NULL **UNIQUE**                 | สุ่ม ≥ 128 bit (§9)                                           |
+| customer_id, device_id                       | uuid NOT NULL                            | soft ref → customer service                                 |
+| customer_name, customer_phone                | text NOT NULL                            | **snapshot** ตอนรับเครื่อง (portal/พิมพ์ใบโดยไม่ต้องเรียก customer) |
+| device_type, device_label, device_identifier | text NOT NULL                            | **snapshot** เช่น `Honda Click 125i` / `1กข 1234`            |
+| created_by                                   | uuid NOT NULL                            | soft ref → identity                                         |
+| technician_id                                | uuid NULL                                | soft ref → identity                                         |
+| technician_name                              | text NULL                                | snapshot ตอนมอบหมาย                                         |
+| status                                       | ticket_status NOT NULL default `PENDING` | **INDEX**                                                   |
+| issue_description                            | text NOT NULL                            |                                                             |
+| diagnosis_notes                              | text NULL                                |                                                             |
+| final_cost                                   | numeric(12,2) NULL                       | ตั้งตอนปิดงาน (ค่าเริ่มต้น = ผลรวมใบ APPROVED)                     |
+| completed_at / delivered_at                  | timestamptz NULL                         |                                                             |
 
 ### repair_status_logs (append-only)
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| ticket_id | uuid FK NOT NULL | INDEX (ticket_id, created_at) |
-| old_status | ticket_status NULL | NULL = ตอนสร้าง |
-| new_status | ticket_status NOT NULL | |
-| actor_type | actor_type NOT NULL | |
-| changed_by | uuid NULL | soft ref → identity (NULL เมื่อเป็น CUSTOMER/SYSTEM) |
-| changed_by_name | text NULL | snapshot |
-| remark | text NULL | |
+
+| คอลัมน์           | ชนิด                    | หมายเหตุ                                           |
+| --------------- | ---------------------- | ------------------------------------------------- |
+| ticket_id       | uuid FK NOT NULL       | INDEX (ticket_id, created_at)                     |
+| old_status      | ticket_status NULL     | NULL = ตอนสร้าง                                    |
+| new_status      | ticket_status NOT NULL |                                                   |
+| actor_type      | actor_type NOT NULL    |                                                   |
+| changed_by      | uuid NULL              | soft ref → identity (NULL เมื่อเป็น CUSTOMER/SYSTEM) |
+| changed_by_name | text NULL              | snapshot                                          |
+| remark          | text NULL              |                                                   |
 
 ### quotations
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| ticket_id | uuid FK NOT NULL | |
-| version | int NOT NULL | **UNIQUE (ticket_id, version)** |
-| kind | quotation_kind NOT NULL | |
-| status | quotation_status NOT NULL default `DRAFT` | |
-| vat_rate | numeric(5,4) NOT NULL | snapshot เช่น `0.0700` |
-| subtotal / vat_amount / total | numeric(12,2) NOT NULL | snapshot — คำนวณใน service |
-| sent_at / decided_at | timestamptz NULL | |
-| approving_since | timestamptz NULL | เวลาที่เข้า `APPROVING` (ให้ reconciler ใช้) |
-| decision_note | text NULL | เหตุผลที่ลูกค้าปฏิเสธ |
-| created_by | uuid NOT NULL | soft ref |
+
+| คอลัมน์                         | ชนิด                                       | หมายเหตุ                                 |
+| ----------------------------- | ----------------------------------------- | --------------------------------------- |
+| ticket_id                     | uuid FK NOT NULL                          |                                         |
+| version                       | int NOT NULL                              | **UNIQUE (ticket_id, version)**         |
+| kind                          | quotation_kind NOT NULL                   |                                         |
+| status                        | quotation_status NOT NULL default `DRAFT` |                                         |
+| vat_rate                      | numeric(5,4) NOT NULL                     | snapshot เช่น `0.0700`                   |
+| subtotal / vat_amount / total | numeric(12,2) NOT NULL                    | snapshot — คำนวณใน service              |
+| sent_at / decided_at          | timestamptz NULL                          |                                         |
+| approving_since               | timestamptz NULL                          | เวลาที่เข้า `APPROVING` (ให้ reconciler ใช้) |
+| decision_note                 | text NULL                                 | เหตุผลที่ลูกค้าปฏิเสธ                         |
+| created_by                    | uuid NOT NULL                             | soft ref                                |
 
 **Constraint:** ใบที่ `SENT` หรือ `APPROVING` มีได้ไม่เกิน 1 ใบต่อ ticket → partial unique index `UNIQUE (ticket_id) WHERE status IN ('SENT','APPROVING')`
 
 ### quotation_items
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| quotation_id | uuid FK NOT NULL ON DELETE CASCADE | |
-| item_type | item_type NOT NULL | |
-| part_id | uuid NULL | soft ref → inventory; `CHECK ((item_type = 'PART') = (part_id IS NOT NULL))` |
-| part_sku | text NULL | snapshot |
-| description | text NOT NULL | snapshot ชื่อ ณ เวลาทำใบ |
-| quantity | numeric(10,2) NOT NULL `CHECK > 0` | ค่าแรงเป็นชั่วโมงได้; PART ต้องเป็นจำนวนเต็ม (เช็คใน service) |
-| unit_price | numeric(12,2) NOT NULL `CHECK >= 0` | **snapshot** ดึงจาก inventory ตอนบันทึกใบ — ไม่เชื่อราคาที่ client ส่ง |
-| line_total | numeric(12,2) NOT NULL | |
+
+| คอลัมน์        | ชนิด                                 | หมายเหตุ                                                                      |
+| ------------ | ----------------------------------- | ---------------------------------------------------------------------------- |
+| quotation_id | uuid FK NOT NULL ON DELETE CASCADE  |                                                                              |
+| item_type    | item_type NOT NULL                  |                                                                              |
+| part_id      | uuid NULL                           | soft ref → inventory; `CHECK ((item_type = 'PART') = (part_id IS NOT NULL))` |
+| part_sku     | text NULL                           | snapshot                                                                     |
+| description  | text NOT NULL                       | snapshot ชื่อ ณ เวลาทำใบ                                                       |
+| quantity     | numeric(10,2) NOT NULL `CHECK > 0`  | ค่าแรงเป็นชั่วโมงได้; PART ต้องเป็นจำนวนเต็ม (เช็คใน service)                         |
+| unit_price   | numeric(12,2) NOT NULL `CHECK >= 0` | **snapshot** ดึงจาก inventory ตอนบันทึกใบ — ไม่เชื่อราคาที่ client ส่ง                |
+| line_total   | numeric(12,2) NOT NULL              |                                                                              |
 
 ### ticket_counters
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| day | date **PK** | |
-| last_no | int NOT NULL | |
+
+| คอลัมน์   | ชนิด          | หมายเหตุ |
+| ------- | ------------ | ------- |
+| day     | date **PK**  |         |
+| last_no | int NOT NULL |         |
 
 ---
 
 ## 6. inventory DB
 
 ### parts
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| sku | text NOT NULL **UNIQUE** | |
-| name | text NOT NULL | |
-| stock_qty | int NOT NULL default 0 **`CHECK (stock_qty >= 0)`** | ตาข่ายชั้นสุดท้ายกันสต็อกติดลบ |
-| reorder_level | int NOT NULL default 0 | |
-| unit_price | numeric(12,2) NOT NULL `CHECK >= 0` | ราคาขายปัจจุบัน |
-| is_active | boolean default true | |
+
+| คอลัมน์         | ชนิด                                                 | หมายเหตุ                |
+| ------------- | --------------------------------------------------- | ---------------------- |
+| sku           | text NOT NULL **UNIQUE**                            |                        |
+| name          | text NOT NULL                                       |                        |
+| stock_qty     | int NOT NULL default 0 **`CHECK (stock_qty >= 0)`** | ตาข่ายชั้นสุดท้ายกันสต็อกติดลบ |
+| reorder_level | int NOT NULL default 0                              |                        |
+| unit_price    | numeric(12,2) NOT NULL `CHECK >= 0`                 | ราคาขายปัจจุบัน           |
+| is_active     | boolean default true                                |                        |
 
 ### stock_movements (append-only ledger)
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| part_id | uuid FK NOT NULL | INDEX (part_id, created_at) |
-| delta | int NOT NULL `CHECK <> 0` | บวก = เข้า, ลบ = ออก |
-| reason | stock_reason NOT NULL | |
-| deduction_id | uuid FK → stock_deductions NULL | ผูกกับการตัดสต็อกจากการอนุมัติ |
-| ticket_id / quotation_id | uuid NULL | soft ref → repair (เพื่อสืบย้อน) |
-| note | text NULL | |
-| created_by | uuid NULL | soft ref → identity |
+
+| คอลัมน์                    | ชนิด                             | หมายเหตุ                      |
+| ------------------------ | ------------------------------- | ---------------------------- |
+| part_id                  | uuid FK NOT NULL                | INDEX (part_id, created_at)  |
+| delta                    | int NOT NULL `CHECK <> 0`       | บวก = เข้า, ลบ = ออก          |
+| reason                   | stock_reason NOT NULL           |                              |
+| deduction_id             | uuid FK → stock_deductions NULL | ผูกกับการตัดสต็อกจากการอนุมัติ      |
+| ticket_id / quotation_id | uuid NULL                       | soft ref → repair (เพื่อสืบย้อน) |
+| note                     | text NULL                       |                              |
+| created_by               | uuid NULL                       | soft ref → identity          |
 
 **Invariant:** `parts.stock_qty = SUM(stock_movements.delta)` ต่อ part — มี test ตรวจข้อนี้ ([07](07-testing-strategy.md))
 
 ### stock_deductions (ใหม่ — หัวใจของ idempotency)
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| idempotency_key | text NOT NULL **UNIQUE** | repair ส่ง `quotation:<quotationId>` |
-| ticket_id, quotation_id | uuid NOT NULL | soft ref |
-| status | deduction_status NOT NULL | `DEDUCTED` → `RELEASED` (ถ้าคืนของ) |
-| items | jsonb NOT NULL | `[{partId, qty}]` ที่ตัดจริง (เก็บไว้ตอบซ้ำ/คืนของ) |
+
+| คอลัมน์                   | ชนิด                       | หมายเหตุ                                     |
+| ----------------------- | ------------------------- | ------------------------------------------- |
+| idempotency_key         | text NOT NULL **UNIQUE**  | repair ส่ง `quotation:<quotationId>`         |
+| ticket_id, quotation_id | uuid NOT NULL             | soft ref                                    |
+| status                  | deduction_status NOT NULL | `DEDUCTED` → `RELEASED` (ถ้าคืนของ)           |
+| items                   | jsonb NOT NULL            | `[{partId, qty}]` ที่ตัดจริง (เก็บไว้ตอบซ้ำ/คืนของ) |
 
 เรียกซ้ำด้วย key เดิม → คืนผลเดิม **ไม่ตัดซ้ำ** ([ADR-0004](adr/0004-stock-deduction.md))
 
@@ -200,15 +211,16 @@ Enum ที่ service อื่นต้องรู้ (เช่น `ticket_s
 ## 7. media DB
 
 ### ticket_attachments
-| คอลัมน์ | ชนิด | หมายเหตุ |
-|---------|------|----------|
-| ticket_id | uuid NOT NULL | soft ref → repair; INDEX |
-| storage_key | text NOT NULL | key ใน S3 (ไม่เก็บ URL) |
-| content_type | text NOT NULL | `image/jpeg`, `image/png`, `image/webp` |
-| size_bytes | int NOT NULL | จำกัดเช่น ≤ 5 MB |
-| caption | text NULL | |
-| visible_to_customer | boolean default false | |
-| uploaded_by | uuid NOT NULL | soft ref → identity |
+
+| คอลัมน์               | ชนิด                   | หมายเหตุ                                 |
+| ------------------- | --------------------- | --------------------------------------- |
+| ticket_id           | uuid NOT NULL         | soft ref → repair; INDEX                |
+| storage_key         | text NOT NULL         | key ใน S3 (ไม่เก็บ URL)                   |
+| content_type        | text NOT NULL         | `image/jpeg`, `image/png`, `image/webp` |
+| size_bytes          | int NOT NULL          | จำกัดเช่น ≤ 5 MB                          |
+| caption             | text NULL             |                                         |
+| visible_to_customer | boolean default false |                                         |
+| uploaded_by         | uuid NOT NULL         | soft ref → identity                     |
 
 ---
 
@@ -227,25 +239,25 @@ RETURNING last_no;
 
 ## 10. Index ที่ต้องมี
 
-| Service.ตาราง | Index | รองรับ |
-|---------------|-------|--------|
-| customer.customers | UNIQUE(phone_normalized) | FR-12 |
-| customer.devices | (identifier_normalized), (customer_id) | FR-12 |
-| repair.repair_tickets | (status, created_at DESC), (technician_id, status), (device_id), (customer_id) | FR-23, history |
-| repair.repair_status_logs | (ticket_id, created_at) | timeline |
-| repair.quotations | UNIQUE(ticket_id, version), partial UNIQUE(ticket_id) WHERE status IN ('SENT','APPROVING'), (status, approving_since) | FR-31, reconciler |
-| inventory.stock_movements | (part_id, created_at) | ledger |
-| inventory.stock_deductions | UNIQUE(idempotency_key) | idempotency |
-| media.ticket_attachments | (ticket_id) | |
+| Service.ตาราง              | Index                                                                                                                 | รองรับ             |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| customer.customers         | UNIQUE(phone_normalized)                                                                                              | FR-12             |
+| customer.devices           | (identifier_normalized), (customer_id)                                                                                | FR-12             |
+| repair.repair_tickets      | (status, created_at DESC), (technician_id, status), (device_id), (customer_id)                                        | FR-23, history    |
+| repair.repair_status_logs  | (ticket_id, created_at)                                                                                               | timeline          |
+| repair.quotations          | UNIQUE(ticket_id, version), partial UNIQUE(ticket_id) WHERE status IN ('SENT','APPROVING'), (status, approving_since) | FR-31, reconciler |
+| inventory.stock_movements  | (part_id, created_at)                                                                                                 | ledger            |
+| inventory.stock_deductions | UNIQUE(idempotency_key)                                                                                               | idempotency       |
+| media.ticket_attachments   | (ticket_id)                                                                                                           |                   |
 
 ## 11. Consistency ข้าม service — สิ่งที่ต้องยอมรับ
 
-| สถานการณ์ | พฤติกรรม |
-|-----------|----------|
-| ลูกค้าถูกแก้ชื่อ/เบอร์ ใน customer service | ticket เก่ายังแสดงค่าตอนรับเครื่อง (ตั้งใจ — เป็นหลักฐาน) |
-| ticket อ้าง `device_id` ที่ถูกลบ | ไม่มีการลบ device ที่มี ticket (customer ปฏิเสธการลบถ้าไม่แน่ใจ → ใช้การปิดใช้งาน); ticket มี snapshot อยู่แล้ว |
-| user ถูกปิดใช้งาน | ชื่อใน snapshot ยังอยู่; gateway ไม่ให้ session ใหม่ |
-| ค่า `parts.unit_price` เปลี่ยน | ใบที่สร้างแล้วไม่เปลี่ยน |
+| สถานการณ์                            | พฤติกรรม                                                                                         |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| ลูกค้าถูกแก้ชื่อ/เบอร์ ใน customer service | ticket เก่ายังแสดงค่าตอนรับเครื่อง (ตั้งใจ — เป็นหลักฐาน)                                                 |
+| ticket อ้าง `device_id` ที่ถูกลบ        | ไม่มีการลบ device ที่มี ticket (customer ปฏิเสธการลบถ้าไม่แน่ใจ → ใช้การปิดใช้งาน); ticket มี snapshot อยู่แล้ว |
+| user ถูกปิดใช้งาน                      | ชื่อใน snapshot ยังอยู่; gateway ไม่ให้ session ใหม่                                                    |
+| ค่า `parts.unit_price` เปลี่ยน         | ใบที่สร้างแล้วไม่เปลี่ยน                                                                               |
 
 ## 12. นโยบายการลบข้อมูล
 

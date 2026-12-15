@@ -43,12 +43,12 @@ ID ใช้อ้างอิงใน Issue, PR และ test (เช่น `
 
 ### Inventory
 
-| ID    | ความต้องการ                                               | Pri |
-| ----- | -------------------------------------------------------- | --- |
-| FR-40 | CRUD อะไหล่ (SKU, ชื่อ, ราคา, จุดสั่งซื้อ)                       | M   |
+| ID    | ความต้องการ                                                               | Pri |
+| ----- | ------------------------------------------------------------------------ | --- |
+| FR-40 | CRUD อะไหล่ (SKU, ชื่อ, ราคา, จุดสั่งซื้อ)                                       | M   |
 | FR-41 | ตัดสต็อกอัตโนมัติเมื่ออนุมัติ — ผ่าน saga + inventory API แบบ idempotent (ADR-0004) | M   |
-| FR-42 | รับของเข้า / ปรับสต็อกด้วยมือ ทุกครั้งเป็นแถวใน stock ledger       | M   |
-| FR-43 | แสดงเตือนอะไหล่ใกล้หมด                                      | S   |
+| FR-42 | รับของเข้า / ปรับสต็อกด้วยมือ ทุกครั้งเป็นแถวใน stock ledger                       | M   |
+| FR-43 | แสดงเตือนอะไหล่ใกล้หมด                                                      | S   |
 
 ### Customer Portal (public)
 
@@ -95,13 +95,13 @@ ID ใช้อ้างอิงใน Issue, PR และ test (เช่น `
 
 ## 3. Non-Functional Requirements
 
-| หมวด            | ข้อกำหนด                                                                                                                                       |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| หมวด            | ข้อกำหนด                                                                                                                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Security        | รหัสผ่านใช้ argon2; JWT ใน httpOnly+Secure+SameSite cookie; rate limit ที่ gateway สำหรับ `/public/*` และ `/auth/login`; ตรวจ role ทุก route ในทุก service; `/internal/*` ไม่ถูก expose; ไม่เก็บ secret ใน repo |
-| Data integrity  | จำนวนเงินเก็บเป็น `numeric(12,2)` คำนวณเป็นสตางค์ (จำนวนเต็ม); สต็อกห้ามติดลบด้วย CHECK constraint                                                      |
-| Performance     | list ticket 1,000 แถวตอบ < 300 ms บนเครื่อง dev (มี index ตาม [03-database.md](03-database.md))                                                  |
-| UX              | หน้า public ใช้งานได้ที่จอ 360 px; ภาษาไทยเป็นหลัก; ปุ่มกดขนาด ≥ 44 px                                                                                 |
-| Observability   | request log + `x-request-id` ข้ามทุก service; `GET /health` ต่อ service และ `/health/all` ที่ gateway                                                                                                             |
-| Time            | เก็บ `timestamptz` (UTC) แสดงผล `Asia/Bangkok`                                                                                                 |
-| Resilience      | เรียกข้าม service มี timeout 3 วินาที; service ปลายทางล่มต้องไม่ทำให้ระบบเสียหาย (degrade หรือตอบ 503 ชัดเจน); การตัดสต็อกต้อง idempotent |
-| Maintainability | Biome ผ่าน, TypeScript strict, ทุก PR ผ่าน CI                                                                                                    |
+| Data integrity  | จำนวนเงินเก็บเป็น `numeric(12,2)` คำนวณเป็นสตางค์ (จำนวนเต็ม); สต็อกห้ามติดลบด้วย CHECK constraint                                                                                                            |
+| Performance     | list ticket 1,000 แถวตอบ < 300 ms บนเครื่อง dev (มี index ตาม [03-database.md](03-database.md))                                                                                                        |
+| UX              | หน้า public ใช้งานได้ที่จอ 360 px; ภาษาไทยเป็นหลัก; ปุ่มกดขนาด ≥ 44 px                                                                                                                                       |
+| Observability   | request log + `x-request-id` ข้ามทุก service; `GET /health` ต่อ service และ `/health/all` ที่ gateway                                                                                                    |
+| Time            | เก็บ `timestamptz` (UTC) แสดงผล `Asia/Bangkok`                                                                                                                                                       |
+| Resilience      | เรียกข้าม service มี timeout 3 วินาที; service ปลายทางล่มต้องไม่ทำให้ระบบเสียหาย (degrade หรือตอบ 503 ชัดเจน); การตัดสต็อกต้อง idempotent                                                                          |
+| Maintainability | Biome ผ่าน, TypeScript strict, ทุก PR ผ่าน CI                                                                                                                                                          |

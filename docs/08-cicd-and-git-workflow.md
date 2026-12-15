@@ -31,23 +31,23 @@ docs(api): add approval saga sequence diagram
 
 ทำงานเมื่อมี PR และเมื่อ push เข้า `main` (ยกเลิกรันเก่าอัตโนมัติถ้ามี push ใหม่)
 
-| Job | ทำอะไร | ล้มเมื่อ |
-| --- | --- | --- |
-| `quality` | `pnpm lint` (Biome) → `pnpm build` (contracts → service-kit → services → web) → `pnpm typecheck` | โค้ดไม่ตามมาตรฐาน / type ผิด / build พัง |
-| `test-service` (**matrix 6 ตัว**: gateway, identity, customer, repair, inventory, media) | เปิด Postgres 17 เป็น service container → สร้าง DB `mendwell_<service>_test` → build `contracts` + `service-kit` → รัน migration ของ service นั้น (ถ้ามีโฟลเดอร์ `drizzle/`) → `pnpm --filter @mendwell/<service> test` | test แดง |
-| `docker-build` (**matrix 6 ตัว**) | build image ด้วย `docker/service.Dockerfile` (`SERVICE=<name>`) แบบไม่ push | Dockerfile พัง / dependency ขาด |
-| `compose-validate` | `docker compose config` กันไฟล์ compose พิมพ์ผิด | YAML/anchor ผิด |
+| Job                                                                                     | ทำอะไร                                                                                                                                                                                                         | ล้มเมื่อ                                |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `quality`                                                                               | `pnpm lint` (Biome) → `pnpm build` (contracts → service-kit → services → web) → `pnpm typecheck`                                                                                                               | โค้ดไม่ตามมาตรฐาน / type ผิด / build พัง |
+| `test-service` (**matrix 6 ตัว**: gateway, identity, customer, repair, inventory, media) | เปิด Postgres 17 เป็น service container → สร้าง DB `mendwell_<service>_test` → build `contracts` + `service-kit` → รัน migration ของ service นั้น (ถ้ามีโฟลเดอร์ `drizzle/`) → `pnpm --filter @mendwell/<service> test` | test แดง                             |
+| `docker-build` (**matrix 6 ตัว**)                                                        | build image ด้วย `docker/service.Dockerfile` (`SERVICE=<name>`) แบบไม่ push                                                                                                                                      | Dockerfile พัง / dependency ขาด       |
+| `compose-validate`                                                                      | `docker compose config` กันไฟล์ compose พิมพ์ผิด                                                                                                                                                                    | YAML/anchor ผิด                       |
 
 > ใช้ `fail-fast: false` เพื่อให้เห็นว่า service ไหนแดงบ้างพร้อมกัน  
 > `vitest run --passWithNoTests` ทำให้ผ่านได้ตอนยังไม่มี test — **เมื่อ service ใดมี test จริงแล้ว ให้ลบ flag นี้ใน script ของ service นั้น** เพื่อไม่ให้ CI เขียวหลอกถ้า test หาย
 
 ## 5. Workflows อื่นๆ
 
-| ไฟล์ | หน้าที่ |
-| --- | --- |
-| `pr-title.yml` | ตรวจชื่อ PR ตาม Conventional Commits |
-| `cd.yml` | หลัง CI บน `main` ผ่าน → build + push Docker image **ของทุก service (matrix)** ไป **GHCR** → (ถ้าเปิด) เรียก deploy hook ต่อ service |
-| `dependabot.yml` | อัปเดต dependency (npm รายสัปดาห์แบบ group, GitHub Actions + Docker รายเดือน) |
+| ไฟล์              | หน้าที่                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `pr-title.yml`   | ตรวจชื่อ PR ตาม Conventional Commits                                                                                            |
+| `cd.yml`         | หลัง CI บน `main` ผ่าน → build + push Docker image **ของทุก service (matrix)** ไป **GHCR** → (ถ้าเปิด) เรียก deploy hook ต่อ service |
+| `dependabot.yml` | อัปเดต dependency (npm รายสัปดาห์แบบ group, GitHub Actions + Docker รายเดือน)                                                     |
 
 ### CD — `cd.yml` ทำงานอย่างไร
 
@@ -61,11 +61,11 @@ docs(api): add approval saga sequence diagram
 
 ### Secrets / Variables ที่ต้องตั้งเอง (ทำตอน Sprint 5–6)
 
-| ชื่อ | ชนิด | ที่ตั้ง | ใช้ทำอะไร |
-| --- | --- | --- | --- |
-| `DEPLOY_ENABLED` | Variable | Repo → Settings → Variables | เปิด deploy job |
-| `DEPLOY_HOOK_<SERVICE>` | Secret | Environment `production` | URL ที่ PaaS ให้ไว้เรียก deploy ของ service นั้น |
-| `JWT_SECRET`, `INTERNAL_JWT_SECRET`, `DATABASE_URL`, `S3_*` | — | ตั้งใน **PaaS** ไม่ใช่ GitHub | runtime config ของแต่ละ service (`JWT_SECRET` ใช้ที่ gateway+identity; `INTERNAL_JWT_SECRET` ใช้ทุกตัว) |
+| ชื่อ                                                          | ชนิด      | ที่ตั้ง                         | ใช้ทำอะไร                                                                                         |
+| ----------------------------------------------------------- | -------- | --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `DEPLOY_ENABLED`                                            | Variable | Repo → Settings → Variables | เปิด deploy job                                                                                   |
+| `DEPLOY_HOOK_<SERVICE>`                                     | Secret   | Environment `production`    | URL ที่ PaaS ให้ไว้เรียก deploy ของ service นั้น                                                        |
+| `JWT_SECRET`, `INTERNAL_JWT_SECRET`, `DATABASE_URL`, `S3_*` | —        | ตั้งใน **PaaS** ไม่ใช่ GitHub   | runtime config ของแต่ละ service (`JWT_SECRET` ใช้ที่ gateway+identity; `INTERNAL_JWT_SECRET` ใช้ทุกตัว) |
 
 ## 6. Branch protection / Ruleset (ตั้งมือใน GitHub — ทำตามขั้นตอนใน [10](10-github-org-setup.md))
 
