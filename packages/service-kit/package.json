@@ -27,7 +27,7 @@
     "@mendwell/contracts": "workspace:*",
     "@scalar/hono-api-reference": "^0.12.33",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.9.0",
+    "hono": "^5.0.3",
     "pg": "^8.16.0",
     "zod": "^4.0.0"
   },

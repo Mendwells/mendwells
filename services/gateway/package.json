@@ -20,7 +20,7 @@
     "@hono/zod-openapi": "^1.0.0",
     "@mendwell/contracts": "workspace:*",
     "@mendwell/service-kit": "workspace:*",
-    "hono": "^4.9.0",
+    "hono": "^5.0.3",
     "zod": "^4.0.0"
   },
   "devDependencies": {
