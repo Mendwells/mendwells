@@ -11,6 +11,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # @hono/node-server only supports hono ^4 (peer dep); upgrade hono by hand once it supports v5.
+      - dependency-name: hono
+        update-types: ["version-update:semver-major"]
+      # @types/node must match the Node runtime line in .nvmrc; bump it by hand together with .nvmrc.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

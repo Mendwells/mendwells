@@ -50,7 +50,7 @@ docs(api): add approval saga sequence diagram
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `pr-title.yml`   | ตรวจชื่อ PR ตาม Conventional Commits                                                                                            |
 | `cd.yml`         | หลัง CI บน `main` ผ่าน → build + push Docker image **ของทุก service (matrix)** ไป **GHCR** → (ถ้าเปิด) เรียก deploy hook ต่อ service |
-| `dependabot.yml` | อัปเดต dependency (npm รายสัปดาห์แบบ group, GitHub Actions + Docker รายเดือน)                                                     |
+| `dependabot.yml` | อัปเดต dependency (npm รายสัปดาห์แบบ group, GitHub Actions + Docker รายเดือน) · ข้าม major ของ `hono` และ `@types/node` (อัปเองด้วยมือ) |
 
 ### CD — `cd.yml` ทำงานอย่างไร
 

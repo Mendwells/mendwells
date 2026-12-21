@@ -83,7 +83,7 @@ Details: [Architecture](docs/02-architecture.md) · [Database](docs/03-database.
 
 ## Getting started
 
-**Prerequisites:** Node.js 22+ (see `.nvmrc`), [pnpm](https://pnpm.io) 10 (`corepack enable`), Docker.
+**Prerequisites:** Node.js 22.18+ (24 recommended, see `.nvmrc`), [pnpm](https://pnpm.io) 10 (`corepack enable`), Docker.
 
 ```bash
 git clone https://github.com/Mendwells/mendwells.git
