@@ -68,8 +68,8 @@ importers:
   packages/service-kit:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.14.0
-        version: 1.19.19(hono@4.13.27)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@4.13.27)
       '@hono/zod-openapi':
         specifier: ^1.0.0
         version: 1.6.4(hono@4.13.27)(zod@4.6.7)
@@ -111,8 +111,8 @@ importers:
   services/customer:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.14.0
-        version: 1.19.19(hono@4.13.27)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@4.13.27)
       '@hono/zod-openapi':
         specifier: ^1.0.0
         version: 1.6.4(hono@4.13.27)(zod@4.6.7)
@@ -160,8 +160,8 @@ importers:
   services/gateway:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.14.0
-        version: 1.19.19(hono@4.13.27)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@4.13.27)
       '@hono/zod-openapi':
         specifier: ^1.0.0
         version: 1.6.4(hono@4.13.27)(zod@4.6.7)
@@ -197,8 +197,8 @@ importers:
   services/identity:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.14.0
-        version: 1.19.19(hono@4.13.27)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@4.13.27)
       '@hono/zod-openapi':
         specifier: ^1.0.0
         version: 1.6.4(hono@4.13.27)(zod@4.6.7)
@@ -249,8 +249,8 @@ importers:
   services/inventory:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.14.0
-        version: 1.19.19(hono@4.13.27)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@4.13.27)
       '@hono/zod-openapi':
         specifier: ^1.0.0
         version: 1.6.4(hono@4.13.27)(zod@4.6.7)
@@ -298,8 +298,8 @@ importers:
   services/media:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.14.0
-        version: 1.19.19(hono@4.13.27)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@4.13.27)
       '@hono/zod-openapi':
         specifier: ^1.0.0
         version: 1.6.4(hono@4.13.27)(zod@4.6.7)
@@ -347,8 +347,8 @@ importers:
   services/repair:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.14.0
-        version: 1.19.19(hono@4.13.27)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@4.13.27)
       '@hono/zod-openapi':
         specifier: ^1.0.0
         version: 1.6.4(hono@4.13.27)(zod@4.6.7)
@@ -931,11 +931,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@hono/node-server@1.19.19':
-    resolution: {integrity: sha512-Fy9R7PACOzHU9LDpfnuzVyuVYevKQRcEG2mZhmfc+DRdmayEd3RVfa2XOt2IgGcPNgA77Yk63KBszepcMFK5Ng==}
-    engines: {node: '>=18.14.1'}
+  '@hono/node-server@2.1.13':
+    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
+    engines: {node: '>=20'}
     peerDependencies:
-      hono: ^4
+      hono: ^4 || ^5.0.0-0
 
   '@hono/zod-openapi@1.6.4':
     resolution: {integrity: sha512-lovYu5WjAAKLZA+wuTfEqQUpdLJK5TSlBQoQmNscoUd+Z0W1jf9cBBtS839oA/KXhLrUKQ/DN+70U5t20slzmw==}
@@ -2639,7 +2639,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@hono/node-server@1.19.19(hono@4.13.27)':
+  '@hono/node-server@2.1.13(hono@4.13.27)':
     dependencies:
       hono: 4.13.27
 
