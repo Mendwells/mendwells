@@ -12,8 +12,11 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # @hono/node-server only supports hono ^4 (peer dep); upgrade hono by hand once it supports v5.
+      # hono majors change the API every service builds on; upgrade by hand in a dedicated PR.
       - dependency-name: hono
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 (native compiler) drops the JS compiler API that tsup (dts) and Next.js rely on.
+      - dependency-name: typescript
         update-types: ["version-update:semver-major"]
       # @types/node must match the Node runtime line in .nvmrc; bump it by hand together with .nvmrc.
       - dependency-name: "@types/node"
