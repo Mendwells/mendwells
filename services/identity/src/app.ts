@@ -2,6 +2,7 @@
 import { createApp } from "@mendwell/service-kit";
 import { checkDb } from "./db/index";
 import { env } from "./env";
+import { usersRouter } from "./modules/users/users.route";
 
 // Every path except /health requires an internal JWT.
 export const app = createApp({
@@ -11,3 +12,4 @@ export const app = createApp({
 });
 
 // Mount module routers here: app.route("/", someRouter) - docs/02-architecture.md section 5.1
+app.route("/", usersRouter);
