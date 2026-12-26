@@ -54,7 +54,10 @@ Schema อยู่ใน `packages/contracts/src/schemas/auth.ts`
 - `/users` ใช้ `{id, name, email, role, isActive, createdAt, updatedAt}`; `GET` แบ่งหน้าตาม §8 โดย `pageSize` ไม่เกิน 100; `POST` ตอบ 201
 - **ไม่มีฟิลด์เกี่ยวกับรหัสผ่านใน response ใดๆ**
 - รหัสผ่านตอนสร้าง user และ reset ยาว 8–128 ตัวอักษร ส่วน login ตรวจแค่ไม่ว่าง เพื่อให้รหัสผิดทุกแบบได้ 401 เหมือนกัน
-- email ไม่ถูก, รหัสผ่านผิด และผู้ใช้ถูกปิดใช้งาน ตอบ `401 UNAUTHENTICATED` ข้อความเดียวกัน ห้ามบอกว่าฝั่งไหนผิด
+- `/auth/login`: email ไม่ถูก, รหัสผ่านผิด และผู้ใช้ถูกปิดใช้งาน ตอบ `401 UNAUTHENTICATED` ข้อความเดียวกัน ห้ามบอกว่าฝั่งไหนผิด
+- `/auth/me`: ผู้ใช้ถูกปิดใช้งานระหว่างที่ session ยังไม่หมดอายุ ตอบ `403 FORBIDDEN` ห้ามตอบ 401 เพราะ gateway จะแปลงเป็น 502 (§7) เมื่อ web ได้ 403 จาก path นี้ ให้เรียก `/auth/logout` แล้วพาไปหน้า login
+- `/auth/logout` ไม่ตรวจว่าผู้ใช้ถูกปิดใช้งานหรือไม่ เพื่อให้ล้าง cookie ได้เสมอเมื่อ session ยังไม่หมดอายุ
+- **ข้อจำกัด:** การปิดใช้งานไม่ได้ตัด session เดิมทันที path อื่นยังใช้ได้จน cookie หมดอายุ (ไม่เกิน 8 ชั่วโมง) เพราะ gateway ตรวจแค่ cookie ไม่ได้ถาม identity
 - email แปลงเป็นตัวพิมพ์เล็กก่อนใช้; สร้างด้วย email ที่มีอยู่แล้ว → `409 EMAIL_EXISTS`; `PATCH` แก้ email ไม่ได้ และต้องมีอย่างน้อย 1 ฟิลด์
 
 ### customer — _Owner: qonnow_
@@ -277,17 +280,17 @@ stateDiagram-v2
 }
 ```
 
-| HTTP | code                                                                                                     | ความหมาย                                                   |
-| ---- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 400  | `VALIDATION_ERROR`                                                                                       | Zod ไม่ผ่าน หรืออ่าน body ไม่ได้ (รูปแบบ `details` อยู่ใต้ตาราง)     |
-| 401  | `UNAUTHENTICATED`                                                                                        | ไม่มี/หมดอายุ session หรือ internal JWT ไม่ถูกต้อง                |
-| 403  | `FORBIDDEN`                                                                                              | role ไม่พอ / `iss` ของ internal JWT ไม่ได้รับอนุญาต             |
-| 404  | `NOT_FOUND`                                                                                              | รวมกรณี public token ผิด                                     |
-| 409  | `INVALID_TRANSITION` / `INSUFFICIENT_STOCK` / `PHONE_EXISTS` / `EMAIL_EXISTS` / `QUOTATION_NOT_EDITABLE` | ขัดกับสถานะปัจจุบัน                                             |
-| 429  | `RATE_LIMITED`                                                                                           | ยิงถี่เกิน                                                     |
-| 502  | `UPSTREAM_ERROR`                                                                                         | service ปลายทางตอบผิดรูปแบบ/5xx                              |
-| 503  | `UPSTREAM_UNAVAILABLE`                                                                                   | เรียก service ปลายทางไม่ได้/timeout (`details.service` ระบุชื่อ) |
-| 500  | `INTERNAL_ERROR`                                                                                         | ห้ามหลุด stack trace ออกไป                                   |
+| HTTP | code                                                                                                     | ความหมาย                                                                   |
+| ---- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 400  | `VALIDATION_ERROR`                                                                                       | Zod ไม่ผ่าน หรืออ่าน body ไม่ได้ (รูปแบบ `details` อยู่ใต้ตาราง)                     |
+| 401  | `UNAUTHENTICATED`                                                                                        | ไม่มี/หมดอายุ session หรือ internal JWT ไม่ถูกต้อง                                |
+| 403  | `FORBIDDEN`                                                                                              | role ไม่พอ / `iss` ของ internal JWT ไม่ได้รับอนุญาต / ผู้ใช้ถูกปิดใช้งาน (`/auth/me`) |
+| 404  | `NOT_FOUND`                                                                                              | รวมกรณี public token ผิด                                                     |
+| 409  | `INVALID_TRANSITION` / `INSUFFICIENT_STOCK` / `PHONE_EXISTS` / `EMAIL_EXISTS` / `QUOTATION_NOT_EDITABLE` | ขัดกับสถานะปัจจุบัน                                                             |
+| 429  | `RATE_LIMITED`                                                                                           | ยิงถี่เกิน                                                                     |
+| 502  | `UPSTREAM_ERROR`                                                                                         | service ปลายทางตอบผิดรูปแบบ/5xx                                              |
+| 503  | `UPSTREAM_UNAVAILABLE`                                                                                   | เรียก service ปลายทางไม่ได้/timeout (`details.service` ระบุชื่อ)                 |
+| 500  | `INTERNAL_ERROR`                                                                                         | ห้ามหลุด stack trace ออกไป                                                   |
 
 **`details` ของ `VALIDATION_ERROR`**
 
@@ -313,7 +316,7 @@ stateDiagram-v2
 | service ตอบ 401 ให้ path ที่ต้องล็อกอิน | `502 UPSTREAM_ERROR` `{service, upstreamStatus: 401}` เพราะ session ถูกต้องแล้ว แปลว่า `INTERNAL_JWT_SECRET` ไม่ตรงกัน |
 | ต่อไม่ได้/timeout                    | `503 UPSTREAM_UNAVAILABLE` `{service, reason: "network"\|"timeout"}`                                             |
 
-ดังนั้น `401` ที่ web ได้รับแปลว่าต้อง login ใหม่ หรือ login ผิดเสมอ
+ดังนั้น `401` ที่ web ได้รับแปลว่าต้อง login ใหม่ หรือ login ผิดเสมอ ส่วน `403` จาก `/auth/me` แปลว่าผู้ใช้ถูกปิดใช้งาน (§3)
 
 ## 8. ข้อตกลงอื่นๆ
 
