@@ -1,7 +1,7 @@
 // The app without a port, so tests can call app.request(). index.ts opens the port.
 import { createApp } from "@mendwell/service-kit";
 import { type Env, env } from "./env";
-import { createDevAuthRouter, requireDevSession } from "./routes/dev-auth.route";
+import { requireSession } from "./middlewares/session.middleware";
 import { createHealthAllRouter } from "./routes/health-all.route";
 import { API_PREFIX, createProxyRouter } from "./routes/proxy.route";
 
@@ -24,14 +24,9 @@ export function createGatewayApp(options: {
 
   app.route(API_PREFIX, createHealthAllRouter({ env, fetch }));
 
-  // Before the proxy, so these answer instead of identity. Not registered at all in production.
-  if (env.NODE_ENV !== "production") {
-    app.route(API_PREFIX, createDevAuthRouter(env.JWT_SECRET));
-  }
-
   app.route(
     API_PREFIX,
-    createProxyRouter({ env, requireSession: requireDevSession(env.JWT_SECRET), fetch }),
+    createProxyRouter({ env, requireSession: requireSession(env.JWT_SECRET), fetch }),
   );
 
   return app;
