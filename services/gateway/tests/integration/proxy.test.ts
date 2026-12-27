@@ -49,7 +49,8 @@ const claimsSentTo = (call?: Call) =>
 const errorOf = async (res: Response) => ErrorEnvelopeSchema.parse(await res.json()).error;
 
 const SESSION_PATHS = [
-  ["/auth/me/x", "identity"],
+  ["/auth/me", "identity"],
+  ["/auth/logout", "identity"],
   ["/users", "identity"],
   ["/users/1", "identity"],
   ["/customers", "customer"],
@@ -66,6 +67,7 @@ const SESSION_PATHS = [
 ] as const;
 
 const PUBLIC_PATHS = [
+  ["/auth/login", "identity"],
   ["/public/tickets/T/quotation", "repair"],
   ["/public/tickets/T/quotation/approve", "repair"],
   ["/public/tickets/T/quotation/reject", "repair"],
@@ -239,12 +241,8 @@ describe("what the caller receives", () => {
       details: { service: "repair", upstreamStatus: 401 },
     });
 
-    const production = createGatewayApp({
-      env: { ...env, NODE_ENV: "production" },
-      fetch: async () => reply(),
-      log: () => {},
-    });
-    expect((await production.request("/api/v1/auth/login", { method: "POST" })).status).toBe(401);
+    const login = await setup(reply).app.request("/api/v1/auth/login", { method: "POST" });
+    expect(login.status).toBe(401);
   });
 
   it("includes every Set-Cookie", async () => {

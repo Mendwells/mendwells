@@ -436,7 +436,7 @@ PR แบบ contract-first ของ API ภายนอกฝั่ง custome
 - **Owner:** SaBo4K
 - **ขึ้นกับ:** S1-01, S1-11, S1-12
 
-หน้า login และ route guard กันหน้าพนักงาน (FR-01) ที่ `apps/web/src/proxy.ts` (Next.js 16 เปลี่ยนชื่อจาก `middleware.ts`) เริ่มได้ด้วย login ชั่วคราวของ S0-09 โดยไม่ต้องรอ S1-03 แต่ต้องทดสอบกับ identity จริงก่อนปิด Issue
+หน้า login และ route guard กันหน้าพนักงาน (FR-01) ที่ `apps/web/src/proxy.ts` (Next.js 16 เปลี่ยนชื่อจาก `middleware.ts`) ทดสอบกับ identity จริงผ่าน gateway ([11 §4](../11-onboarding.md))
 
 **Acceptance**
 

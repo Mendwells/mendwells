@@ -68,7 +68,7 @@ pnpm dev
 
 ### Login ใน dev
 
-จนกว่า identity จะเสร็จ (S1-04) gateway มี login ปลอมให้ใช้ ส่ง `POST /api/v1/auth/login` ด้วย email ใดก็ได้ในตาราง และ password อะไรก็ได้ที่ไม่ว่าง
+ใช้บัญชีจริงใน database ของ identity จึงต้องรัน `db:migrate` และ `db:seed` ของ identity ก่อน (ดู [หัวข้อถัดไป](#เมื่อ-service-มีตารางแล้ว)) แล้วส่ง `POST /api/v1/auth/login` ด้วย email ในตาราง ทุกบัญชีใช้รหัสผ่านเดียวกัน คือค่า `DEV_PASSWORD` ใน [`seed.ts`](../services/identity/src/db/seed.ts)
 
 | Email                | Role         |
 | -------------------- | ------------ |
@@ -76,7 +76,7 @@ pnpm dev
 | `staff@example.test` | `STAFF`      |
 | `tech@example.test`  | `TECHNICIAN` |
 
-> ⚠️ ไม่มีการตรวจ password ใครที่อยู่ในวง LAN เดียวกันก็ login ได้ **ห้ามใส่ข้อมูลลูกค้าจริงใน dev** · ใช้ไม่ได้กับ `docker compose --profile full` เพราะรันเป็น production
+> ⚠️ รหัสผ่านนี้อยู่ใน repo ที่เป็น public ใครที่อยู่ในวง LAN เดียวกันก็ login ได้ **ห้ามใส่ข้อมูลลูกค้าจริงใน dev** และห้าม seed บัญชีชุดนี้ลง production
 
 ### เมื่อ service มีตารางแล้ว
 
