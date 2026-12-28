@@ -21,12 +21,12 @@
     "db:seed": "tsx --env-file=.env src/db/seed.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.13",
-    "@hono/zod-openapi": "^1.0.0",
+    "@hono/node-server": "^2.2.0",
+    "@hono/zod-openapi": "^1.7.0",
     "@mendwell/contracts": "workspace:*",
     "@mendwell/service-kit": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.9.0",
+    "hono": "^4.13.28",
     "pg": "^8.16.0",
     "zod": "^4.0.0"
   },
