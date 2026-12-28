@@ -19,16 +19,16 @@ repair เรียก `GET /internal/devices/:id` แล้วได้อุ�
 
 สัญญา (`GetDeviceParamsSchema`, `GetDeviceResponseSchema`) ล็อกแล้วใน `packages/contracts/src/schemas/internal.ts` และ `service-kit` มีทุกอย่างที่ต้องใช้ งานนี้จึงแตะเฉพาะ `services/customer` และเอกสาร 1 บรรทัด
 
-| #   | เรื่อง | ตัดสินใจ | เหตุผล / ทางเลือกที่ไม่เลือก |
-| --- | --- | --- | --- |
-| D1  | การดึงข้อมูล | query เดียวด้วย `innerJoin` และเลือกเฉพาะคอลัมน์ในสัญญา | สองตารางอยู่ DB เดียวกันและ `customer_id` เป็น NOT NULL; `select()` ทั้งแถวเสี่ยงส่ง `notes` หรือ `phone_normalized` ออกไป |
-| D2  | ไม่พบอุปกรณ์ | service throw `AppError("NOT_FOUND")` | แบบเดียวกับ `users.service.ts` (ตัวอย่างใน 02 §5.1 ให้ route เป็นคน throw ได้ผลเหมือนกัน) |
-| D3  | สิทธิ์ | `requireIssuer("repair")` คู่กับ `requireRole("SYSTEM")` ก่อน `.openapi()` | ตามกติกา 02 §5.1 และ 04 §4 |
-| D4  | ลบลูกค้าที่มีอุปกรณ์ | FK แบบ `no action` ไม่ cascade | 03 §12 ไม่ให้ hard delete ลูกค้าที่มีประวัติ |
-| D5  | index | `identifier_normalized` (ไม่ UNIQUE), `customer_id`, และ UNIQUE ที่ `phone_normalized` | ตาม 03 §4 และ §10 |
-| D6  | ฟังก์ชัน normalize เบอร์/ทะเบียน | **ไม่ทำในงานนี้** ไปทำใน #25 | endpoint นี้ค้นด้วย id อย่างเดียว ยังไม่มีที่เรียกใช้; test และ seed ใส่ค่าที่ normalize แล้วตรงๆ |
-| D7  | seed | ลูกค้า 1 ราย อุปกรณ์ 2 ชิ้น id คงที่ | ก่อน #25 เสร็จยังไม่มีทางสร้างข้อมูลผ่าน API จึงต้องมีให้ลองกับ repair; ข้อมูลเต็มชุดเป็นงานของ #69 |
-| D8  | ที่อยู่ของ test | ไฟล์เดียวที่ `tests/contract/` | 07 §1 ให้ contract test อยู่ที่นี่ และทุกเคสใช้ helper ชุดเดียวกัน |
+| #   | เรื่อง                        | ตัดสินใจ                                                                              | เหตุผล / ทางเลือกที่ไม่เลือก                                                                                          |
+| --- | --------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| D1  | การดึงข้อมูล                   | query เดียวด้วย `innerJoin` และเลือกเฉพาะคอลัมน์ในสัญญา                                   | สองตารางอยู่ DB เดียวกันและ `customer_id` เป็น NOT NULL; `select()` ทั้งแถวเสี่ยงส่ง `notes` หรือ `phone_normalized` ออกไป |
+| D2  | ไม่พบอุปกรณ์                   | service throw `AppError("NOT_FOUND")`                                               | แบบเดียวกับ `users.service.ts` (ตัวอย่างใน 02 §5.1 ให้ route เป็นคน throw ได้ผลเหมือนกัน)                                |
+| D3  | สิทธิ์                         | `requireIssuer("repair")` คู่กับ `requireRole("SYSTEM")` ก่อน `.openapi()`              | ตามกติกา 02 §5.1 และ 04 §4                                                                                       |
+| D4  | ลบลูกค้าที่มีอุปกรณ์               | FK แบบ `no action` ไม่ cascade                                                       | 03 §12 ไม่ให้ hard delete ลูกค้าที่มีประวัติ                                                                             |
+| D5  | index                       | `identifier_normalized` (ไม่ UNIQUE), `customer_id`, และ UNIQUE ที่ `phone_normalized` | ตาม 03 §4 และ §10                                                                                               |
+| D6  | ฟังก์ชัน normalize เบอร์/ทะเบียน | **ไม่ทำในงานนี้** ไปทำใน #25                                                           | endpoint นี้ค้นด้วย id อย่างเดียว ยังไม่มีที่เรียกใช้; test และ seed ใส่ค่าที่ normalize แล้วตรงๆ                                 |
+| D7  | seed                        | ลูกค้า 1 ราย อุปกรณ์ 2 ชิ้น id คงที่                                                        | ก่อน #25 เสร็จยังไม่มีทางสร้างข้อมูลผ่าน API จึงต้องมีให้ลองกับ repair; ข้อมูลเต็มชุดเป็นงานของ #69                                |
+| D8  | ที่อยู่ของ test                 | ไฟล์เดียวที่ `tests/contract/`                                                          | 07 §1 ให้ contract test อยู่ที่นี่ และทุกเคสใช้ helper ชุดเดียวกัน                                                          |
 
 **id ใน seed:** ลูกค้าใช้เลขท้าย `1xx` อุปกรณ์ใช้ `2xx` เพื่อไม่ให้สับสนกับ user ของ identity (`001`–`003`)
 
@@ -380,16 +380,16 @@ await pool.end();
 
 ## 6. ไฟล์ที่จะสร้าง / แก้
 
-| ไฟล์ | สร้าง/แก้ | หมายเหตุ |
-| --- | ------- | ------- |
-| `services/customer/src/db/schema.ts` | แก้ | แทน TODO |
-| `services/customer/src/db/seed.ts` | แก้ | แทน TODO |
-| `services/customer/src/modules/devices/devices.service.ts` | แก้ | แทน TODO |
-| `services/customer/src/modules/devices/devices.route.ts` | แก้ | แทน TODO |
-| `services/customer/src/app.ts` | แก้ | import และ mount |
-| `services/customer/tests/contract/internal-devices.test.ts` | สร้าง | 6 เคส |
-| `services/customer/drizzle/**` | สร้าง | จาก `db:generate` ห้ามเขียนมือ |
-| `docs/sprints/next-tasks.md` | แก้ | 1 บรรทัด |
+| ไฟล์                                                         | สร้าง/แก้ | หมายเหตุ                     |
+| ----------------------------------------------------------- | ------- | --------------------------- |
+| `services/customer/src/db/schema.ts`                        | แก้      | แทน TODO                    |
+| `services/customer/src/db/seed.ts`                          | แก้      | แทน TODO                    |
+| `services/customer/src/modules/devices/devices.service.ts`  | แก้      | แทน TODO                    |
+| `services/customer/src/modules/devices/devices.route.ts`    | แก้      | แทน TODO                    |
+| `services/customer/src/app.ts`                              | แก้      | import และ mount            |
+| `services/customer/tests/contract/internal-devices.test.ts` | สร้าง    | 6 เคส                       |
+| `services/customer/drizzle/**`                              | สร้าง    | จาก `db:generate` ห้ามเขียนมือ |
+| `docs/sprints/next-tasks.md`                                | แก้      | 1 บรรทัด                     |
 
 `devices.schema.ts` ปล่อยเป็น TODO ไว้ เพราะ schema ของ endpoint นี้มาจาก `contracts`
 
