@@ -80,11 +80,12 @@ pnpm dev
 
 ### เมื่อ service มีตารางแล้ว
 
-service ไหนมีโฟลเดอร์ `services/<ชื่อ>/drizzle/` ให้รันสองคำสั่งนี้หลัง `pnpm db:up` และทุกครั้งที่ `git pull` ได้ migration ใหม่ (ตอนนี้มี `identity` แล้ว ทุกคนต้องรัน ส่วน service อื่นให้เปลี่ยนชื่อในคำสั่งเมื่อมีตาราง):
+service ไหนมีโฟลเดอร์ `services/<ชื่อ>/drizzle/` ให้รันคำสั่งเหล่านี้หลัง `pnpm db:up` และทุกครั้งที่ `git pull` ได้ migration ใหม่ (ตอนนี้มี `identity` และ `repair` ทุกคนต้องรัน ส่วน service อื่นให้เปลี่ยนชื่อในคำสั่งเมื่อมีตาราง `repair` ยังไม่มีข้อมูลตัวอย่าง จึงรันแค่ `db:migrate`):
 
 ```bash
 pnpm --filter @mendwell/identity db:migrate
 pnpm --filter @mendwell/identity db:seed
+pnpm --filter @mendwell/repair db:migrate
 ```
 
 วิธีเพิ่มตารางเองอยู่ที่ [02 §5.2](02-architecture.md)
