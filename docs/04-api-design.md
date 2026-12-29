@@ -70,6 +70,15 @@ Schema อยู่ใน `packages/contracts/src/schemas/auth.ts`
 | GET       | `/customers/:id/devices` |                                                  |
 | POST      | `/devices`               | ลงทะเบียนอุปกรณ์                                    |
 
+Schema อยู่ใน `packages/contracts/src/schemas/customer.ts`
+
+- ลูกค้าเป็น `{id, name, phone, lineId, createdAt, updatedAt}` และอุปกรณ์เป็น `{id, customerId, type, brandModel, identifierNo, notes, createdAt, updatedAt}` ไม่ห่อด้วย `data`; `lineId` และ `notes` เป็น null ได้
+- `GET /customers` แบ่งหน้าตาม §8 โดย `pageSize` ไม่เกิน 100 และ `q` ว่างแปลว่าไม่กรอง; `GET /customers/:id/devices` ตอบ `{data: []}` ไม่แบ่งหน้า
+- `POST` ตอบ 201; `POST /devices` ที่ไม่พบลูกค้าได้ `404 NOT_FOUND`
+- เบอร์ต้องเป็นเบอร์ไทย 9–10 หลัก พิมพ์มีขีด ช่องว่าง วงเล็บ หรือ `+66` ได้ และคืนตามที่พิมพ์
+- เบอร์ซ้ำทั้งตอนสร้างและแก้ไขได้ `409 PHONE_EXISTS` โดย `details` เป็น `{customer: {id, name, phone}}` ของลูกค้าเดิม
+- `PATCH` ต้องมีอย่างน้อย 1 ฟิลด์ และส่ง `lineId: null` เพื่อล้างค่า
+
 ### repair — _Owner: KumPong_
 
 | Method | Path                                      | คำอธิบาย                                                                                                                    |

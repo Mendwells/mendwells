@@ -2,4 +2,5 @@
 export * from "./enums";
 export * from "./error-codes";
 export * from "./schemas/auth";
+export * from "./schemas/customer";
 export * from "./schemas/internal";

@@ -2,7 +2,7 @@
 
 id: PLAN-009
 title: contracts — schema ของลูกค้าและอุปกรณ์ (API ภายนอก)
-status: approved # draft → approved (คนเปลี่ยน) → done (Executor เปลี่ยนหลังเสร็จ)
+status: done # draft → approved (คนเปลี่ยน) → done (Executor เปลี่ยนหลังเสร็จ)
 planner: Claude Code
 executor: qonnow หรือ Claude Code (`/execute-plan 009`)
 owner: qonnow
@@ -48,10 +48,10 @@ endpoint มาจาก [04 §3](../04-api-design.md) ส่วน customer ร
   pnpm --filter @mendwell/contracts test
   ```
 
-- [ ] 3. เขียนฟังก์ชัน normalize และ schema ตามข้อ 5.1
-- [ ] 4. export ใน `index.ts` ตามข้อ 5.2 แล้วรัน test อีกครั้ง ต้องเขียวทั้งหมด
-- [ ] 5. เพิ่มข้อความตามข้อ 5.4 ใน `docs/04-api-design.md` ใต้ตารางของ customer
-- [ ] 6. ตรวจทั้ง repo
+- [x] 3. เขียนฟังก์ชัน normalize และ schema ตามข้อ 5.1
+- [x] 4. export ใน `index.ts` ตามข้อ 5.2 แล้วรัน test อีกครั้ง ต้องเขียวทั้งหมด
+- [x] 5. เพิ่มข้อความตามข้อ 5.4 ใน `docs/04-api-design.md` ใต้ตารางของ customer
+- [x] 6. ตรวจทั้ง repo
 
   ```bash
   pnpm lint
@@ -367,10 +367,10 @@ Schema อยู่ใน `packages/contracts/src/schemas/customer.ts`
 
 ## 7. เกณฑ์ผ่าน (Acceptance)
 
-- [ ] `schemas/customer.ts` ครอบคลุมทั้ง 6 endpoint ของ customer ใน 04 §3
-- [ ] `GET /customers` ตอบ `{data, page, pageSize, total}`
-- [ ] `081-234-5678`, `0812345678` และ `+66812345678` normalize ได้ค่าเดียวกัน
-- [ ] docs/04 ตรงกับ schema
+- [x] `schemas/customer.ts` ครอบคลุมทั้ง 6 endpoint ของ customer ใน 04 §3
+- [x] `GET /customers` ตอบ `{data, page, pageSize, total}`
+- [x] `081-234-5678`, `0812345678` และ `+66812345678` normalize ได้ค่าเดียวกัน
+- [x] docs/04 ตรงกับ schema
 - [ ] `pnpm lint`, `pnpm build`, `pnpm typecheck`, test ของ contracts และ CI ผ่าน
 
 ## 8. ข้อห้าม
@@ -390,4 +390,21 @@ Schema อยู่ใน `packages/contracts/src/schemas/customer.ts`
 
 ## รายงานผล
 
-<Executor เขียนหลังทำเสร็จ>
+**29 ธันวาคม 2026** — ทำขั้นที่ 1–6 ครบ ทีละขั้นโดยมี qonnow อ่านตาม ขั้นที่ 7 (commit และเปิด PR) เป็นของคน แผนที่ `approved` ถูก commit ก่อนเขียน schema (`424470e`)
+
+**ไฟล์ที่เปลี่ยน:** ตามตารางข้อ 6 ทั้งหมด โค้ดตรงกับข้อ 5 ไม่มีการแก้เพิ่ม
+
+**ผลการตรวจ**
+
+| ตรวจ                                        | ผล                                         |
+| ------------------------------------------- | ------------------------------------------ |
+| test ของ contracts ก่อนเขียน schema           | แดง 28 ข้อตามคาด (ข้อใหม่ทั้งหมด)               |
+| test ของ contracts หลังเขียน                  | ผ่าน 112 ข้อ (ใหม่ 28 เดิม 84)                 |
+| `pnpm lint`, `pnpm build`, `pnpm typecheck` | ผ่านทั้ง repo                                 |
+| test ทั้ง repo                                | ผ่าน 351 ข้อ (รวม 112 ข้อของ contracts ข้างบน) |
+
+**ต่างจากแผน:** ไม่มี แต่ก่อนรัน test ทั้ง repo ต้องรัน `db:migrate` กับ `mendwell_identity_test` และ `mendwell_repair_test` ในเครื่องก่อน เพราะยังไม่มีตาราง (วิธีอยู่ใน docs/02 §5.2 ข้อ 4)
+
+**ยังไม่ได้ตรวจ:** CI และการทำงานร่วมกับ `main` หลัง #111 (branch นี้แตกก่อน #111)
+
+**ยังค้าง:** D8 รอ KumPong ยืนยันใน #108 ห้าม merge ก่อนได้คำตอบ
