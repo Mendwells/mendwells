@@ -2,7 +2,7 @@
 
 id: PLAN-008
 title: customer — ตาราง customers/devices และ GET /internal/devices/:id
-status: draft # draft → approved (คนเปลี่ยน) → done (Executor เปลี่ยนหลังเสร็จ)
+status: done # draft → approved (คนเปลี่ยน) → done (Executor เปลี่ยนหลังเสร็จ)
 planner: Claude Code
 executor: qonnow หรือ Claude Code (`/execute-plan 008`)
 owner: qonnow
@@ -44,7 +44,7 @@ repair เรียก `GET /internal/devices/:id` แล้วได้อุ�
 
 รันคำสั่งที่โฟลเดอร์นอกสุดของ repo
 
-- [ ] 1. แตก branch `feat/24-device-lookup` จาก `main` ล่าสุด (คนทำ) แล้วเตรียมเครื่อง:
+- [x] 1. แตก branch `feat/24-device-lookup` จาก `main` ล่าสุด (คนทำ) แล้วเตรียมเครื่อง:
 
   ```bash
   pnpm install
@@ -62,14 +62,14 @@ repair เรียก `GET /internal/devices/:id` แล้วได้อุ�
   pnpm build:packages
   ```
 
-- [ ] 2. เขียน `src/db/schema.ts` ตามข้อ 5.1
-- [ ] 3. สร้าง migration แล้วอ่าน SQL: ต้องมี 1 enum, 2 ตาราง, 1 UNIQUE, 1 FK และ 2 index
+- [x] 2. เขียน `src/db/schema.ts` ตามข้อ 5.1
+- [x] 3. สร้าง migration แล้วอ่าน SQL: ต้องมี 1 enum, 2 ตาราง, 1 UNIQUE, 1 FK และ 2 index
 
   ```bash
   pnpm --filter @mendwell/customer db:generate --name add_customers_and_devices
   ```
 
-- [ ] 4. ใช้ migration กับ database dev
+- [x] 4. ใช้ migration กับ database dev
 
   ```bash
   pnpm --filter @mendwell/customer db:migrate
@@ -81,21 +81,21 @@ repair เรียก `GET /internal/devices/:id` แล้วได้อุ�
   DATABASE_URL=postgres://mendwell:mendwell@localhost:5432/mendwell_customer_test pnpm --filter @mendwell/customer db:migrate
   ```
 
-- [ ] 5. เขียน test ตามข้อ 5.5 แล้วรัน ต้อง**แดง**ก่อน เพราะยังไม่มี route (เคส 401 ผ่านได้ตั้งแต่แรก เพราะ `createApp()` ตรวจ token ให้แล้ว)
+- [x] 5. เขียน test ตามข้อ 5.5 แล้วรัน ต้อง**แดง**ก่อน เพราะยังไม่มี route (แดง 4 เคส ส่วน 401 และ 404 ผ่านได้ตั้งแต่แรก เพราะ `createApp()` ตรวจ token และตอบ 404 ให้ path ที่ไม่มีอยู่แล้ว)
 
   ```bash
   pnpm --filter @mendwell/customer test
   ```
 
-- [ ] 6. เขียน `devices.service.ts` และ `devices.route.ts` ตามข้อ 5.2–5.3 แล้ว mount ใน `app.ts` ตามข้อ 5.4 รัน test อีกครั้งต้องเขียวทั้งหมด
-- [ ] 7. เขียน `src/db/seed.ts` ตามข้อ 5.6 แล้วรันสองครั้ง ต้องไม่ error และข้อมูลไม่ซ้ำ
+- [x] 6. เขียน `devices.service.ts` และ `devices.route.ts` ตามข้อ 5.2–5.3 แล้ว mount ใน `app.ts` ตามข้อ 5.4 รัน test อีกครั้งต้องเขียวทั้งหมด
+- [x] 7. เขียน `src/db/seed.ts` ตามข้อ 5.6 แล้วรันสองครั้ง ต้องไม่ error และข้อมูลไม่ซ้ำ
 
   ```bash
   pnpm --filter @mendwell/customer db:seed
   ```
 
-- [ ] 8. แก้ `docs/sprints/next-tasks.md` หัวข้อ "ยังไม่มี" ให้ระบุว่า customer มีตารางและ `/internal/devices/:id` แล้ว
-- [ ] 9. ตรวจทั้ง repo
+- [x] 8. แก้ `docs/sprints/next-tasks.md` หัวข้อ "ยังไม่มี" ให้ระบุว่า customer มีตารางและ `/internal/devices/:id` แล้ว
+- [x] 9. ตรวจทั้ง repo
 
   ```bash
   pnpm lint
@@ -159,7 +159,10 @@ export const devices = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (table) => [index().on(table.identifierNormalized), index().on(table.customerId)],
+  (table) => [
+    index("devices_identifier_normalized_idx").on(table.identifierNormalized),
+    index("devices_customer_id_idx").on(table.customerId),
+  ],
 );
 ```
 
@@ -395,11 +398,11 @@ await pool.end();
 
 ## 7. เกณฑ์ผ่าน (Acceptance)
 
-- [ ] migration มีตาราง constraint และ index ครบตาม 03 §4 และ §10 และรัน `db:generate` ซ้ำได้ "No schema changes"
-- [ ] พบอุปกรณ์ → 200 และ body มีเฉพาะ field ในสัญญา (ไม่มี `notes`, `phone_normalized`)
-- [ ] ไม่พบ → 404 `NOT_FOUND`; id ไม่ใช่ uuid → 400
-- [ ] ไม่มี internal JWT → 401; `iss` ไม่ใช่ `repair` หรือ role ไม่ใช่ `SYSTEM` → 403
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm build`, test ของ customer และ CI ผ่าน
+- [x] migration มีตาราง constraint และ index ครบตาม 03 §4 และ §10 และรัน `db:generate` ซ้ำได้ "No schema changes"
+- [x] พบอุปกรณ์ → 200 และ body มีเฉพาะ field ในสัญญา (ไม่มี `notes`, `phone_normalized`)
+- [x] ไม่พบ → 404 `NOT_FOUND`; id ไม่ใช่ uuid → 400
+- [x] ไม่มี internal JWT → 401; `iss` ไม่ใช่ `repair` หรือ role ไม่ใช่ `SYSTEM` → 403
+- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm build`, test ของ customer และ CI ผ่าน (รอ CI อย่างเดียว ดูรายงานผล)
 
 ## 8. ข้อห้าม
 
@@ -420,4 +423,27 @@ await pool.end();
 
 ## รายงานผล
 
-<Executor เขียนหลังทำเสร็จ>
+**29 ธันวาคม 2026** — ทำขั้นที่ 1–9 ครบ ทีละขั้นโดยมี qonnow อ่านตาม ขั้นที่ 10 (commit และเปิด PR) เป็นของคน
+
+**ไฟล์ที่เปลี่ยน:** ตามตารางข้อ 6 ทั้งหมด โค้ดตรงกับข้อ 5 ไม่มีการแก้เพิ่ม
+
+**ผลการตรวจ**
+
+| ตรวจ                                               | ผล                            |
+| -------------------------------------------------- | ----------------------------- |
+| `pnpm lint`, `pnpm build`, `pnpm typecheck`        | ผ่านทั้ง repo                    |
+| test ของ customer                                  | ผ่าน 8 ข้อ (ใหม่ 6 เดิม 2)        |
+| test ของ packages, web และ service อื่น              | ผ่านทั้งหมด                      |
+| `db:migrate` และ `db:seed` รันซ้ำ                    | ผ่าน ข้อมูลไม่ซ้ำ                  |
+| `db:generate` ซ้ำ                                   | No schema changes             |
+| เรียก API ผ่าน server จริงด้วย token ของ repair        | 200 ข้อมูลครบ; ไม่มี token ได้ 401 |
+| ลบ `requireIssuer`/`requireRole` หรือส่ง `notes` เพิ่ม | test แดงตามคาด (คืนค่าเดิมแล้ว)   |
+
+**ต่างจากแผน**
+
+- ขั้นที่ 5: แผนเดิมบอกว่ามีแค่เคส 401 ที่ผ่านก่อนเขียน route แต่เคส 404 ก็ผ่านด้วย แก้ข้อความแล้ว
+- ขั้นที่ 8: `next-tasks.md` แก้ 2 บรรทัด คือเพิ่มว่า customer มีอะไรแล้ว และแก้ "ยังไม่มี" ต่อจากข้อความที่ #110 แก้ไว้
+
+**ยังไม่ได้ตรวจ:** CI, Postgres 17 (ทดลองกับ 16) และการเรียกจาก repair จริง (รอ #32)
+
+**แก้หลัง review ของ #112 (29 ธันวาคม 2026):** ตั้งชื่อ index ให้ลงท้าย `_idx` เหมือน repair และสร้าง migration 0000 ใหม่ จากนั้นล้าง `mendwell_customer_test` แล้ว migrate ทั้ง test และ dev ด้วย Postgres 17 ผ่าน และ test ทั้ง repo ผ่าน 329 ข้อ

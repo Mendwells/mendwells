@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798541313160,
+      "tag": "0000_add_customers_and_devices",
+      "breakpoints": true
+    }
+  ]
+}

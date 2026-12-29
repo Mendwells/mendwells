@@ -15,8 +15,9 @@
 - gateway ส่ง request ไปถึงทุก service แล้ว และตรวจ session จริง
 - login ด้วยบัญชีจริงใน identity ได้แล้ว ต้อง migrate และ seed ก่อน ดู [Login ใน dev](../11-onboarding.md#login-ใน-dev)
 - repair มีตารางครบใน database แล้ว แต่ยังไม่มี endpoint
+- customer มีตาราง `customers` และ `devices` กับ `GET /internal/devices/:id` แล้ว ต้อง migrate และ seed ก่อนใช้
 
-**ยังไม่มี:** ตารางของ customer, inventory และ media, endpoint จริงของทุก service นอกจาก identity และหน้าเว็บ (มีแค่หน้าเปล่า)
+**ยังไม่มี:** ตารางของ inventory และ media, endpoint จริงของ repair, inventory และ media, endpoint ภายนอกของ customer (`/customers`, `/devices`) และหน้าเว็บ (มีแค่หน้าเปล่า)
 
 ## ใครรอใคร
 
