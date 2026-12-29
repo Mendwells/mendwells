@@ -39,5 +39,8 @@ export const devices = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (table) => [index().on(table.identifierNormalized), index().on(table.customerId)],
+  (table) => [
+    index("devices_identifier_normalized_idx").on(table.identifierNormalized),
+    index("devices_customer_id_idx").on(table.customerId),
+  ],
 );

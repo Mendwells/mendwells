@@ -23,5 +23,5 @@ CREATE TABLE "devices" (
 );
 --> statement-breakpoint
 ALTER TABLE "devices" ADD CONSTRAINT "devices_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "devices_identifier_normalized_index" ON "devices" USING btree ("identifier_normalized");--> statement-breakpoint
-CREATE INDEX "devices_customer_id_index" ON "devices" USING btree ("customer_id");
+CREATE INDEX "devices_identifier_normalized_idx" ON "devices" USING btree ("identifier_normalized");--> statement-breakpoint
+CREATE INDEX "devices_customer_id_idx" ON "devices" USING btree ("customer_id");

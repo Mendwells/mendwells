@@ -1,5 +1,5 @@
 {
-  "id": "dd7327ee-b68a-458a-aaf3-ad1fa024d391",
+  "id": "2eb732f4-19cb-4784-b6f3-a459a546982f",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -133,8 +133,8 @@
         }
       },
       "indexes": {
-        "devices_identifier_normalized_index": {
-          "name": "devices_identifier_normalized_index",
+        "devices_identifier_normalized_idx": {
+          "name": "devices_identifier_normalized_idx",
           "columns": [
             {
               "expression": "identifier_normalized",
@@ -148,8 +148,8 @@
           "method": "btree",
           "with": {}
         },
-        "devices_customer_id_index": {
-          "name": "devices_customer_id_index",
+        "devices_customer_id_idx": {
+          "name": "devices_customer_id_idx",
           "columns": [
             {
               "expression": "customer_id",

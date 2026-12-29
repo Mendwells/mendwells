@@ -159,7 +159,10 @@ export const devices = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (table) => [index().on(table.identifierNormalized), index().on(table.customerId)],
+  (table) => [
+    index("devices_identifier_normalized_idx").on(table.identifierNormalized),
+    index("devices_customer_id_idx").on(table.customerId),
+  ],
 );
 ```
 
@@ -442,3 +445,5 @@ await pool.end();
 - ขั้นที่ 8: `next-tasks.md` แก้ 2 บรรทัด คือเพิ่มว่า customer มีอะไรแล้ว และแก้ "ยังไม่มี" ต่อจากข้อความที่ #110 แก้ไว้
 
 **ยังไม่ได้ตรวจ:** CI, Postgres 17 (ทดลองกับ 16) และการเรียกจาก repair จริง (รอ #32)
+
+**แก้หลัง review ของ #112 (29 ธันวาคม 2026):** ตั้งชื่อ index ให้ลงท้าย `_idx` เหมือน repair และสร้าง migration 0000 ใหม่ จากนั้นล้าง `mendwell_customer_test` แล้ว migrate ทั้ง test และ dev ด้วย Postgres 17 ผ่าน และ test ทั้ง repo ผ่าน 329 ข้อ
